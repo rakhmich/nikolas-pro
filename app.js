@@ -689,9 +689,14 @@ window.addEventListener("DOMContentLoaded", () => {
   const c = cv.getContext("2d");
   const cntEl = document.getElementById("wall-guests-cnt");
   const saveBtn = document.getElementById("wall-save-btn");
+  const undoBtn = document.getElementById("wall-undo-btn");
   const eraserBtn = document.getElementById("wall-eraser-btn");
-  const wipeSlider = document.getElementById("mag-wipe-slider");
+  const vertTrack = document.getElementById("mag-vert-track");
+  const vertKnob = document.getElementById("mag-vert-knob");
   const wiperBar = document.getElementById("mag-wiper-bar");
+  const pointsEl = document.getElementById("wall-points-val");
+  const stampTreeBtn = document.getElementById("wall-stamp-tree");
+  const stampTeaBtn = document.getElementById("wall-stamp-tea");
   const statusEl = document.getElementById("wall-status");
   const gridEl = document.getElementById("wall-plots-grid");
   const modeBadge = document.getElementById("wall-mode-badge");
@@ -705,9 +710,18 @@ window.addEventListener("DOMContentLoaded", () => {
   let lastPt = null;
   let collabId = null;
   let baseImg = "";
-  let lastWipeX = 0;
+  let lastWipeY = 0;
+  let undoStack = [];
+  let neighborPts = Number(localStorage.getItem("nikolas_neighbor_pts") || "3");
   let plots = [];
   try { plots = JSON.parse(localStorage.getItem("nikolas_wall_plots_v2") || "[]"); } catch {}
+  if (pointsEl) pointsEl.textContent = String(neighborPts);
+  const pushUndo = () => {
+    try {
+      undoStack.push(cv.toDataURL("image/png"));
+      if (undoStack.length > 15) undoStack.shift();
+    } catch {}
+  };
 
   const restoreBase = () => {
     c.clearRect(0, 0, cv.width, cv.height);
@@ -763,22 +777,65 @@ window.addEventListener("DOMContentLoaded", () => {
     eraserBtn.classList.toggle("is-active", isEraser);
   });
 
-  // Physical childhood magnetic eraser slider: wipes the exact strip it passes over!
-  wipeSlider?.addEventListener("input", () => {
-    const pct = Number(wipeSlider.value);
-    const curX = (pct / 100) * cv.width;
-    const x1 = Math.min(lastWipeX, curX) - 6;
-    const w = Math.abs(curX - lastWipeX) + 14;
-    c.clearRect(Math.max(0, x1), 0, w, cv.height);
+  undoBtn?.addEventListener("click", () => {
+    const prev = undoStack.pop();
+    c.clearRect(0, 0, cv.width, cv.height);
+    if (prev) {
+      const im = new Image();
+      im.onload = () => c.drawImage(im, 0, 0, cv.width, cv.height);
+      im.src = prev;
+    }
+  });
+
+  // Stamp bonuses using Neighbor Points
+  const placeStamp = (emoji) => {
+    if (neighborPts <= 0) {
+      if (statusEl) statusEl.textContent = "⭐ Поинты закончились — позовите соседа или оставьте заказ у Николая!";
+      return;
+    }
+    pushUndo();
+    neighborPts -= 1;
+    localStorage.setItem("nikolas_neighbor_pts", String(neighborPts));
+    if (pointsEl) pointsEl.textContent = String(neighborPts);
+    c.save();
+    c.font = "40px serif";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(emoji, 80 + Math.random() * (cv.width - 160), 60 + Math.random() * (cv.height - 120));
+    c.restore();
+  };
+  stampTreeBtn?.addEventListener("click", () => placeStamp("🌲"));
+  stampTeaBtn?.addEventListener("click", () => placeStamp("☕"));
+
+  // Vertical Up & Down magnetic eraser rail (works identically on desktop mouse & mobile touch!)
+  let wiping = false;
+  const applyWipeAtY = (clientY) => {
+    if (!vertTrack) return;
+    const rect = vertTrack.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+    const curY = (pct / 100) * cv.height;
+    const y1 = Math.min(lastWipeY, curY) - 7;
+    const h = Math.abs(curY - lastWipeY) + 15;
+    c.clearRect(0, Math.max(0, y1), cv.width, h);
+    if (vertKnob) vertKnob.style.top = `${Math.max(8, Math.min(92, pct))}%`;
     if (wiperBar) {
-      wiperBar.style.left = pct + "%";
+      wiperBar.style.top = pct + "%";
       wiperBar.classList.add("is-wiping");
     }
-    lastWipeX = curX;
+    lastWipeY = curY;
+  };
+  vertTrack?.addEventListener("pointerdown", (e) => {
+    pushUndo();
+    wiping = true;
+    vertTrack.setPointerCapture(e.pointerId);
+    const rect = vertTrack.getBoundingClientRect();
+    lastWipeY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)) * cv.height;
+    applyWipeAtY(e.clientY);
   });
-  wipeSlider?.addEventListener("change", () => {
-    if (wiperBar) setTimeout(() => wiperBar.classList.remove("is-wiping"), 260);
-  });
+  vertTrack?.addEventListener("pointermove", (e) => { if (wiping) applyWipeAtY(e.clientY); });
+  const endWipe = () => { wiping = false; if (wiperBar) setTimeout(() => wiperBar.classList.remove("is-wiping"), 260); };
+  vertTrack?.addEventListener("pointerup", endWipe);
+  vertTrack?.addEventListener("pointercancel", endWipe);
 
   const getPt = (e) => {
     const r = cv.getBoundingClientRect();
@@ -786,6 +843,7 @@ window.addEventListener("DOMContentLoaded", () => {
   };
 
   cv.addEventListener("pointerdown", (e) => {
+    pushUndo();
     drawing = true;
     cv.setPointerCapture(e.pointerId);
     lastPt = getPt(e);
