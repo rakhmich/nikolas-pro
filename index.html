@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=28" />
+  <link rel="stylesheet" href="styles.css?v=29" />
 </head>
 <body data-season="winter">
 
@@ -284,19 +284,19 @@
     </div>
   </section>
 
-  <!-- CHILDHOOD MAGNETIC DRAWING BOARD ("Магнитная доска соседей · Участки и коллабы") -->
+  <!-- CHILDHOOD MAGNETIC DRAWING BOARD ("Записки от соседей · Стиралки сверху и снизу + Штампы") -->
   <section id="guest-wall" class="section guest-wall">
     <div class="wrap">
-      <span class="eyebrow">Живая стена СНТ · <span id="wall-guests-cnt">0</span> участков</span>
-      <h2 class="section__title">Магнитная доска соседей — оставьте след</h2>
-      <p class="section__lead">Рисуйте как на магнитной доске из детства — стирайте ластиком или сдвигайте нижний ползунок! После отправки на модерацию ваш участок появится на общей стене.</p>
+      <span class="eyebrow">Живая стена СНТ · <span id="wall-guests-cnt">0</span> записок</span>
+      <h2 class="section__title">Оставьте своё послание — записки и база участков</h2>
+      <p class="section__lead">Оставьте рисунок или записку для Николая и соседей — стирайте верхней или нижней полосой, ставьте новогодние и чайные штампы, а ниже собирается база участков.</p>
 
       <div class="mag-board">
         <div class="mag-board__top">
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <span id="wall-mode-badge" class="wall-mode-badge">✨ Новый участок</span>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; width:100%;">
+            <span id="wall-mode-badge" class="wall-mode-badge">✉️ Новая записка</span>
             <input id="wall-author" class="wall-input" type="text" maxlength="28" placeholder="Участок / имя (напр. Уч. 14 · Илья)" />
-            <input id="wall-contact" class="wall-input" type="text" maxlength="32" placeholder="Тел. или @tg (для подтверждения)" />
+            <input id="wall-neighbor-code" class="wall-input" type="text" maxlength="16" placeholder="Код соседа (откроет 🎄 НГ-штамп)" />
           </div>
           <div class="wall-colors" id="wall-colors">
             <button type="button" class="wall-swatch is-active" data-col="#18261E" style="background:#18261E;" aria-label="Тёмно-зелёный"></button>
@@ -313,25 +313,31 @@
           </div>
         </div>
 
-        <div class="mag-screen-row">
-          <div class="mag-screen-wrap">
-            <canvas id="guest-canvas" width="760" height="280"></canvas>
-            <div id="mag-wiper-bar" class="mag-wiper-bar mag-wiper-bar--y" aria-hidden="true"></div>
-          </div>
-          <div id="mag-vert-track" class="mag-vert-track" title="Тяни вверх и вниз, чтобы стереть магнитную доску" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Стиралка вверх-вниз">
-            <span class="mag-vert-arrow">▲</span>
-            <div id="mag-vert-knob" class="mag-vert-knob">⇅</div>
-            <span class="mag-vert-arrow">▼</span>
-          </div>
+        <!-- TOP magnetic eraser slider (wipes upper half!) -->
+        <div class="mag-slider-track" style="margin-bottom:10px;">
+          <span class="mag-slider-lbl">⇆ Верхняя стиралка</span>
+          <input id="mag-wipe-top" class="mag-wipe-slider" type="range" min="0" max="100" value="0" aria-label="Верхняя магнитная стиралка" />
+        </div>
+
+        <div class="mag-screen-wrap">
+          <canvas id="guest-canvas" width="760" height="280"></canvas>
+          <div id="mag-wiper-top" class="mag-wiper-bar mag-wiper-bar--half-top" aria-hidden="true"></div>
+          <div id="mag-wiper-bot" class="mag-wiper-bar mag-wiper-bar--half-bot" aria-hidden="true"></div>
+        </div>
+
+        <!-- BOTTOM magnetic eraser slider (wipes lower half!) -->
+        <div class="mag-slider-track" style="margin-top:10px;">
+          <span class="mag-slider-lbl">⇆ Нижняя стиралка</span>
+          <input id="mag-wipe-bot" class="mag-wipe-slider" type="range" min="0" max="100" value="0" aria-label="Нижняя магнитная стиралка" />
         </div>
 
         <div class="mag-board__bottom">
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <span class="mag-bonus-pill" title="Соседские поинты открывают доп. штампы и больше делений отмен">⭐ Соседские поинты: <strong id="wall-points-val">3</strong></span>
-            <button type="button" class="wall-btn" id="wall-stamp-tree" title="Штамп ёлки (-1 поинт)">🌲 Штамп</button>
-            <button type="button" class="wall-btn" id="wall-stamp-tea" title="Штамп чайка (-1 поинт)">☕ Чаёк</button>
+            <button type="button" class="wall-btn" id="wall-stamp-tea" title="Штамп-лайк Чаёк">☕ Чаёк</button>
+            <button type="button" class="wall-btn" id="wall-stamp-tree" title="Штамп-лайк Ёлка">🌲 Ёлка</button>
+            <button type="button" class="wall-btn" id="wall-stamp-ny" title="Новогодний штамп (введите код соседа или попробуйте!)">🎄 НГ 2027</button>
           </div>
-          <button type="button" id="wall-save-btn" class="wall-btn wall-btn--primary">Отправить на стену ✓</button>
+          <button type="button" id="wall-save-btn" class="wall-btn wall-btn--primary">Прикрепить записку ✓</button>
         </div>
         <div id="wall-status" class="wall-status"></div>
       </div>
@@ -400,6 +406,6 @@
     <img id="lancer-car" src="assets/red_lancer.png" alt="Красный Mitsubishi Lancer X" class="lancer-car" />
   </div>
 
-  <script src="app.js?v=28"></script>
+  <script src="app.js?v=29"></script>
 </body>
 </html>

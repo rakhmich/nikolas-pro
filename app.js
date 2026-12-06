@@ -742,7 +742,7 @@ window.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 });
 
-// Community Growing Guest Canvas ("Полотно соседей · Участки и коллабы")
+// Client Notes & Growing Plot Base ("Записки от клиентов · Полосы стирания сверху и снизу · Штампы-лайки")
 (function initGuestWall() {
   const cv = document.getElementById("guest-canvas");
   if (!cv) return;
@@ -751,72 +751,64 @@ window.addEventListener("DOMContentLoaded", () => {
   const saveBtn = document.getElementById("wall-save-btn");
   const undoBtn = document.getElementById("wall-undo-btn");
   const eraserBtn = document.getElementById("wall-eraser-btn");
-  const vertTrack = document.getElementById("mag-vert-track");
-  const vertKnob = document.getElementById("mag-vert-knob");
-  const wiperBar = document.getElementById("mag-wiper-bar");
-  const pointsEl = document.getElementById("wall-points-val");
-  const stampTreeBtn = document.getElementById("wall-stamp-tree");
+  const wipeTopSlider = document.getElementById("mag-wipe-top");
+  const wipeBotSlider = document.getElementById("mag-wipe-bot");
+  const wiperTop = document.getElementById("mag-wiper-top");
+  const wiperBot = document.getElementById("mag-wiper-bot");
   const stampTeaBtn = document.getElementById("wall-stamp-tea");
+  const stampTreeBtn = document.getElementById("wall-stamp-tree");
+  const stampNyBtn = document.getElementById("wall-stamp-ny");
   const statusEl = document.getElementById("wall-status");
   const gridEl = document.getElementById("wall-plots-grid");
   const modeBadge = document.getElementById("wall-mode-badge");
   const authorIn = document.getElementById("wall-author");
-  const contactIn = document.getElementById("wall-contact");
+  const codeIn = document.getElementById("wall-neighbor-code");
   const sizeIn = document.getElementById("wall-size");
 
   let color = "#18261E";
   let isEraser = false;
   let drawing = false;
   let lastPt = null;
-  let collabId = null;
-  let baseImg = "";
-  let lastWipeY = 0;
+  let lastTopX = 0;
+  let lastBotX = 0;
   let undoStack = [];
-  let neighborPts = Number(localStorage.getItem("nikolas_neighbor_pts") || "3");
   let plots = [];
-  try { plots = JSON.parse(localStorage.getItem("nikolas_wall_plots_v2") || "[]"); } catch {}
-  if (pointsEl) pointsEl.textContent = String(neighborPts);
+  try { plots = JSON.parse(localStorage.getItem("nikolas_wall_notes_v3") || "[]"); } catch {}
+
   const pushUndo = () => {
     try {
       undoStack.push(cv.toDataURL("image/png"));
-      if (undoStack.length > 15) undoStack.shift();
+      if (undoStack.length > 18) undoStack.shift();
     } catch {}
-  };
-
-  const restoreBase = () => {
-    c.clearRect(0, 0, cv.width, cv.height);
-    if (baseImg) {
-      const im = new Image();
-      im.onload = () => c.drawImage(im, 0, 0, cv.width, cv.height);
-      im.src = baseImg;
-    }
   };
 
   const renderPlots = () => {
     if (cntEl) cntEl.textContent = String(plots.length);
     if (!gridEl) return;
     gridEl.innerHTML = plots.map((p, idx) => `
-      <article class="wall-plot-card" style="animation-delay:${Math.min(idx * 0.05, 0.35)}s">
+      <article class="wall-plot-card${p.vip ? " wall-plot-card--vip" : ""}" style="animation-delay:${Math.min(idx * 0.05, 0.35)}s">
         <img src="${p.img}" alt="${p.author}" loading="lazy" />
         <div class="wall-plot-card__foot">
           <div>
-            <strong>${p.author}</strong>
-            ${p.collabs > 0 ? `<span style="color:#D95B2B;font-weight:600;"> · 🤝 +${p.collabs}</span>` : ""}
+            <strong>${p.vip ? "⭐ " : ""}${p.author}</strong>
           </div>
-          <button type="button" class="wall-collab-btn" data-collab="${p.id}">🤝 Коллаб</button>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="wall-collab-btn" data-liketea="${p.id}">☕ ${p.tea || 0}</button>
+            <button type="button" class="wall-collab-btn" data-likeny="${p.id}">🎄 ${p.ny || 0}</button>
+          </div>
         </div>
       </article>
     `).join("");
-    gridEl.querySelectorAll("[data-collab]").forEach((btn) => {
+    gridEl.querySelectorAll("[data-liketea]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const target = plots.find((x) => x.id === btn.dataset.collab);
-        if (!target) return;
-        collabId = target.id;
-        baseImg = target.img;
-        if (modeBadge) modeBadge.textContent = `🤝 Коллаб: ${target.author}`;
-        if (saveBtn) saveBtn.textContent = "Сохранить коллаб ✓";
-        restoreBase();
-        cv.scrollIntoView({ behavior: "smooth", block: "center" });
+        const t = plots.find((x) => x.id === btn.dataset.liketea);
+        if (t) { t.tea = (t.tea || 0) + 1; localStorage.setItem("nikolas_wall_notes_v3", JSON.stringify(plots)); renderPlots(); }
+      });
+    });
+    gridEl.querySelectorAll("[data-likeny]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const t = plots.find((x) => x.id === btn.dataset.likeny);
+        if (t) { t.ny = (t.ny || 0) + 1; localStorage.setItem("nikolas_wall_notes_v3", JSON.stringify(plots)); renderPlots(); }
       });
     });
   };
@@ -847,55 +839,43 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Stamp bonuses using Neighbor Points
-  const placeStamp = (emoji) => {
-    if (neighborPts <= 0) {
-      if (statusEl) statusEl.textContent = "⭐ Поинты закончились — позовите соседа или оставьте заказ у Николая!";
+  const placeStamp = (emoji, isHoliday = false) => {
+    if (isHoliday && (codeIn?.value || "").trim().length < 4) {
+      if (statusEl) statusEl.textContent = "🎄 Введите любой код соседа от Николая (от 4 символов) — откроется новогодний штамп и рамка!";
+      codeIn?.focus();
       return;
     }
     pushUndo();
-    neighborPts -= 1;
-    localStorage.setItem("nikolas_neighbor_pts", String(neighborPts));
-    if (pointsEl) pointsEl.textContent = String(neighborPts);
     c.save();
-    c.font = "40px serif";
+    c.font = "38px serif";
     c.textAlign = "center";
     c.textBaseline = "middle";
-    c.fillText(emoji, 80 + Math.random() * (cv.width - 160), 60 + Math.random() * (cv.height - 120));
+    c.fillText(emoji, 70 + Math.random() * (cv.width - 140), 55 + Math.random() * (cv.height - 110));
     c.restore();
   };
-  stampTreeBtn?.addEventListener("click", () => placeStamp("🌲"));
   stampTeaBtn?.addEventListener("click", () => placeStamp("☕"));
+  stampTreeBtn?.addEventListener("click", () => placeStamp("🌲"));
+  stampNyBtn?.addEventListener("click", () => placeStamp(Math.random() < 0.5 ? "🎄" : "❄️", true));
 
-  // Vertical Up & Down magnetic eraser rail (works identically on desktop mouse & mobile touch!)
-  let wiping = false;
-  const applyWipeAtY = (clientY) => {
-    if (!vertTrack) return;
-    const rect = vertTrack.getBoundingClientRect();
-    const pct = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
-    const curY = (pct / 100) * cv.height;
-    const y1 = Math.min(lastWipeY, curY) - 7;
-    const h = Math.abs(curY - lastWipeY) + 15;
-    c.clearRect(0, Math.max(0, y1), cv.width, h);
-    if (vertKnob) vertKnob.style.top = `${Math.max(8, Math.min(92, pct))}%`;
-    if (wiperBar) {
-      wiperBar.style.top = pct + "%";
-      wiperBar.classList.add("is-wiping");
-    }
-    lastWipeY = curY;
+  // Dual Top & Bottom magnetic wiper sliders (erase top half & bottom half independently!)
+  const bindHalfWiper = (slider, bar, yStart, yHeight, getLast, setLast) => {
+    if (!slider) return;
+    slider.addEventListener("input", () => {
+      const pct = Number(slider.value);
+      const curX = (pct / 100) * cv.width;
+      const prevX = getLast();
+      const x1 = Math.min(prevX, curX) - 7;
+      const w = Math.abs(curX - prevX) + 15;
+      c.clearRect(Math.max(0, x1), yStart, w, yHeight);
+      if (bar) { bar.style.left = pct + "%"; bar.classList.add("is-wiping"); }
+      setLast(curX);
+    });
+    slider.addEventListener("change", () => {
+      if (bar) setTimeout(() => bar.classList.remove("is-wiping"), 260);
+    });
   };
-  vertTrack?.addEventListener("pointerdown", (e) => {
-    pushUndo();
-    wiping = true;
-    vertTrack.setPointerCapture(e.pointerId);
-    const rect = vertTrack.getBoundingClientRect();
-    lastWipeY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)) * cv.height;
-    applyWipeAtY(e.clientY);
-  });
-  vertTrack?.addEventListener("pointermove", (e) => { if (wiping) applyWipeAtY(e.clientY); });
-  const endWipe = () => { wiping = false; if (wiperBar) setTimeout(() => wiperBar.classList.remove("is-wiping"), 260); };
-  vertTrack?.addEventListener("pointerup", endWipe);
-  vertTrack?.addEventListener("pointercancel", endWipe);
+  bindHalfWiper(wipeTopSlider, wiperTop, 0, Math.ceil(cv.height * 0.52), () => lastTopX, (v) => { lastTopX = v; });
+  bindHalfWiper(wipeBotSlider, wiperBot, Math.floor(cv.height * 0.48), Math.ceil(cv.height * 0.52), () => lastBotX, (v) => { lastBotX = v; });
 
   const getPt = (e) => {
     const r = cv.getBoundingClientRect();
@@ -934,25 +914,14 @@ window.addEventListener("DOMContentLoaded", () => {
   saveBtn?.addEventListener("click", () => {
     const img = cv.toDataURL("image/png");
     const author = (authorIn?.value || "").trim() || `Участок #${plots.length + 1}`;
-    const contact = (contactIn?.value || "").trim();
-    if (collabId) {
-      const target = plots.find((x) => x.id === collabId);
-      if (target) {
-        target.img = img;
-        target.collabs = (target.collabs || 0) + 1;
-      }
-    } else {
-      plots.unshift({ id: "p_" + Date.now(), author, contact, img, collabs: 0 });
-      plots = plots.slice(0, 24);
-    }
-    localStorage.setItem("nikolas_wall_plots_v2", JSON.stringify(plots));
-    if (statusEl) statusEl.textContent = `✓ «${author}» сохранён на доске${contact ? " · контакт записан на модерацию" : ""}!`;
-    collabId = null;
-    baseImg = "";
-    if (modeBadge) modeBadge.textContent = "✨ Новый участок";
-    if (saveBtn) saveBtn.textContent = "Отправить на стену ✓";
+    const code = (codeIn?.value || "").trim();
+    const vip = code.length >= 4;
+    plots.unshift({ id: "p_" + Date.now(), author, vip, img, tea: 0, ny: 0 });
+    plots = plots.slice(0, 30);
+    localStorage.setItem("nikolas_wall_notes_v3", JSON.stringify(plots));
+    if (statusEl) statusEl.textContent = `✓ Записка «${author}» прикреплена к базе участков${vip ? " · с соседским кодом ⭐" : ""}!`;
+    if (modeBadge) modeBadge.textContent = "✉️ Новая записка";
     if (authorIn) authorIn.value = "";
-    if (contactIn) contactIn.value = "";
     c.clearRect(0, 0, cv.width, cv.height);
     renderPlots();
   });
