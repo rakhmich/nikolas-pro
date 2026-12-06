@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#18261E"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="13.5" stroke="#E09B4A" stroke-opacity="0.45" stroke-width="1.5"/>
+  <!-- 4-season subtle corner ticks -->
+  <circle cx="32" cy="32" r="24" stroke="#F5EFE6" stroke-opacity="0.14" stroke-width="1.2" stroke-dasharray="3 5"/>
+  <!-- Stylized pine tree (arborist & nature) -->
+  <path d="M32 10L46 30H38.5L48 44H16L25.5 30H18L32 10Z" fill="#2E523D" stroke="#F5EFE6" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Sunlit golden crown accent -->
+  <path d="M32 10L40 22H24L32 10Z" fill="#E09B4A"/>
+  <!-- Strong trunk + ground line -->
+  <rect x="29.5" y="44" width="5" height="9" rx="1.5" fill="#E09B4A"/>
+  <path d="M18 53H46" stroke="#F5EFE6" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>
+</svg>
