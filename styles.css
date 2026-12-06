@@ -1067,3 +1067,16 @@ input, textarea, a[href^="tel:"] { user-select: text; -webkit-user-select: text;
   height: 18px !important;
   box-shadow: 0 0 18px rgba(255, 210, 110, 0.98), 0 0 8px rgba(232, 93, 34, 0.88) !important;
 }
+
+/* Smooth edge-to-edge panoramic pan on narrow screens / mobile while video buffers or is disabled (stays crisp 1.0x video on wide desktop) */
+@keyframes heroWidePan {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+#top.is-wide-pan {
+  background-size: auto 104% !important;
+  animation: heroWidePan 14s ease-in-out infinite alternate;
+}
+body.has-live-video #top.is-wide-pan {
+  animation-play-state: paused;
+}

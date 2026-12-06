@@ -116,14 +116,15 @@ function detectConnectionMode() {
 
 // 2. Dual-Buffer Panoramic Crossfade + Auto-Advance to Next Season When Video Ends
 function swapSeasonVideo(seasonKey) {
-  const posterUrl = `assets/poster_${seasonKey}.jpg`;
+  const isNarrow = window.innerWidth <= 900 || window.innerHeight > window.innerWidth;
+  const posterUrl = isNarrow ? `assets/poster_wide_${seasonKey}.jpg` : `assets/poster_${seasonKey}.jpg`;
   const vidA = document.getElementById("vid-a");
   const vidB = document.getElementById("vid-b");
   const stage = vidA?.parentElement;
+  document.body.classList.remove("has-live-video");
   if (stage) {
     stage.style.backgroundImage = `url("${posterUrl}")`;
-    stage.style.backgroundSize = "cover";
-    stage.style.backgroundPosition = "center";
+    stage.classList.toggle("is-wide-pan", isNarrow);
   }
   if (vidA) vidA.poster = posterUrl;
   if (vidB) vidB.poster = posterUrl;
@@ -144,6 +145,7 @@ function swapSeasonVideo(seasonKey) {
   const tryLoad = () => {
     if (idx >= candidates.length) return;
     const src = candidates[idx++];
+    nextVid.onplaying = () => { document.body.classList.add("has-live-video"); };
     nextVid.onloadeddata = () => {
       const isA11y = document.body.classList.contains("is-a11y");
       nextVid.playbackRate = 1.0;
