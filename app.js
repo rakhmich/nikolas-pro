@@ -154,21 +154,15 @@ function swapSeasonVideo(seasonKey) {
       setTimeout(() => { prevVid.classList.remove("is-under"); }, 1250);
       activeVideoSlot = nextSlot;
     };
-    let handedOff = false;
-    nextVid.ontimeupdate = () => {
-      if (handedOff || document.body.classList.contains("is-a11y")) return;
-      if (nextVid.duration && (nextVid.duration - nextVid.currentTime) <= 1.35) {
-        handedOff = true;
-        const nextKey = SEASONS_ORDER[(SEASONS_ORDER.indexOf(currentSeason) + 1) % 4];
-        setSeason(nextKey);
-      }
-    };
-    nextVid.onended = () => {
-      if (handedOff || document.body.classList.contains("is-a11y")) return;
-      handedOff = true;
+    nextVid.loop = true;
+    clearTimeout(window.__seasonTimer);
+    window.__seasonTimer = setTimeout(() => {
+      if (document.body.classList.contains("is-a11y")) return;
       const nextKey = SEASONS_ORDER[(SEASONS_ORDER.indexOf(currentSeason) + 1) % 4];
       setSeason(nextKey);
-    };
+    }, 11000);
+    nextVid.ontimeupdate = null;
+    nextVid.onended = null;
     nextVid.onerror = tryLoad;
     nextVid.src = src;
     nextVid.load();
