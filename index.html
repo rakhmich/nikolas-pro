@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Николай — свой мастер в СНТ «Лесное-1» и «Озёрное»</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-season="winter">
+
+  <!-- FULLSCREEN 100vh CINEMATIC HERO (zero bulky boxes blocking the video!) -->
+  <section id="top" class="cinema" style="background:url('assets/poster_winter.jpg') center/cover no-repeat;">
+    <!-- Dual video crossfade buffer (no loop -> auto panoramic transition to next season on end!) -->
+    <video id="vid-a" class="cinema__video is-active" poster="assets/poster_winter.jpg" muted playsinline autoplay preload="metadata"></video>
+    <video id="vid-b" class="cinema__video" poster="assets/poster_winter.jpg" muted playsinline autoplay preload="metadata"></video>
+
+    <!-- Soft seasonal particles (barely noticeable atmosphere) -->
+    <canvas id="particles-canvas" class="cinema__particles"></canvas>
+
+    <!-- Only subtle top & bottom editorial gradients — center 80% is 100% pure open video -->
+    <div class="cinema__vignette"></div>
+
+    <!-- Minimal transparent top header (clean single-line on mobile!) -->
+    <header class="top-nav">
+      <div class="wrap top-nav__inner">
+        <a href="#top" class="wordmark">Николай<span class="wordmark__sub"> · <em>свой сосед</em></span></a>
+        <div class="top-nav__links">
+          <a href="#works">Что делаю</a>
+          <a href="#before-after">До / После</a>
+          <a href="#calculator">Оценить по фото</a>
+          <button id="a11y-toggle" class="a11y-btn" type="button" title="Увеличить текст и отключить движение на фоне">Аа</button>
+          <a href="tel:+79661316998" class="top-nav__phone">+7 (966) 131-69-98</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Quiet cinematic bottom bar (no heavy boxes!) -->
+    <div class="wrap cinema__footer">
+      <div class="cinema__meta">
+        <p id="season-kicker" class="cinema__kicker">Зима · СНТ «Лесное-1» и «Озёрное»</p>
+        <h1 id="hero-title" class="cinema__title">Чистая дорожка, порядок на участке — а потом и чайку</h1>
+      </div>
+
+      <div class="cinema__controls">
+        <!-- Clean editorial text-line season switcher -->
+        <div class="season-rail" role="tablist" aria-label="Выбор сезона">
+          <button class="season-btn" data-season="spring" type="button">Весна</button>
+          <button class="season-btn" data-season="summer" type="button">Лето</button>
+          <button class="season-btn" data-season="autumn" type="button">Осень</button>
+          <button class="season-btn" data-season="winter" type="button">Зима</button>
+        </div>
+        <div class="cinema__cta-row">
+          <a href="#calculator" class="cta-link">Прислать фото участка →</a>
+          <span id="net-badge" class="net-note">Видео</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDITORIAL WORKS LIST (no generic AI 3-card grid!) -->
+  <section id="works" class="sec sec--linen">
+    <div class="wrap">
+      <div class="split-head reveal">
+        <div>
+          <span class="eyebrow">Сезонные работы · <span id="services-season-label">Зима</span></span>
+          <h2 id="works-heading" class="h2">Делаю руками и своим инструментом, как для себя</h2>
+        </div>
+        <p id="hero-desc" class="lead">
+          От вас только калитка и пара фотографий участка. Приезжаю без суеты, делаю чисто — а после работы можно спокойно заварить чайку и не думать о хозяйстве.
+        </p>
+      </div>
+
+      <div id="services-list" class="editorial-list reveal"></div>
+
+      <!-- Real Photos Proof Block ("Настоящий Николай в работе") -->
+      <div class="real-master reveal">
+        <div class="real-master__photos">
+          <figure class="real-photo real-photo--main">
+            <img src="assets/nikolas_real_arbor.jpg" alt="Николай на спиленной берёзе с бензопилой Champion" loading="lazy" />
+            <figcaption>Арбористика на высоте · свой инструмент и обвязка</figcaption>
+          </figure>
+          <figure class="real-photo real-photo--side">
+            <img src="assets/nikolas_real_helmet.jpg" alt="Николай в защитной каске на участке" loading="lazy" />
+            <figcaption>Аккуратный спил по частям рядом с домом и забором</figcaption>
+          </figure>
+        </div>
+        <div class="real-master__copy">
+          <span class="eyebrow">Живые фото с объектов</span>
+          <h3 class="h3">Приезжаю лично — без посредников и бригад со стороны</h3>
+          <p class="lead">Работаю сам: и на высоте со страховкой, и с триммером на участке, и зимой со снегом. Знаю, как беречь чужой забор, крышу и грядки.</p>
+        </div>
+      </div>
+
+      <div class="notes-row reveal">
+        <div class="note-col">
+          <span class="note-num">01</span>
+          <strong>Всё своё с собой</strong>
+          <p>Профессиональные пилы, триммеры, колуны и альпснаряжение. Вам ничего докупать и искать не нужно.</p>
+        </div>
+        <div class="note-col">
+          <span class="note-num">02</span>
+          <strong>Цена до выезда по фото</strong>
+          <p>Скидываете 1–3 фото участка или дерева — через 5 минут называю честную сумму без сюрпризов.</p>
+        </div>
+        <div class="note-col">
+          <span class="note-num">03</span>
+          <strong>По-соседски</strong>
+          <p>Работаю на репутацию в «Лесном-1», «Озёрном» и соседних СНТ. Пенсионерам и постоянным — скидка 10%.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEFORE / AFTER SLIDER -->
+  <section id="before-after" class="sec sec--warm">
+    <div class="wrap">
+      <div class="split-head reveal">
+        <div>
+          <span class="eyebrow">Наглядно за один день</span>
+          <h2 class="h2">Потяните ползунок: было ➔ стало</h2>
+        </div>
+        <p class="lead">Сюда встанут ваши живые фотографии с участков. Даже за один день запущенный двор превращается в место, где хочется отдыхать.</p>
+      </div>
+
+      <div class="ba-wrap reveal" id="ba-wrap">
+        <div class="ba-layer ba-after">
+          <div class="ba-visual ba-visual--after">
+            <span class="ba-tag ba-tag--right" id="ba-after-tag">ПОСЛЕ · Чисто и уютно</span>
+          </div>
+        </div>
+        <div class="ba-layer ba-before" id="ba-before">
+          <div class="ba-visual ba-visual--before">
+            <span class="ba-tag" id="ba-before-tag">ДО · Заросший участок</span>
+          </div>
+        </div>
+        <div class="ba-divider" id="ba-divider" style="left: 50%;">
+          <div class="ba-handle">⇄</div>
+        </div>
+        <input id="ba-range" class="ba-range" type="range" min="0" max="100" value="50" aria-label="Сравнение До и После" />
+      </div>
+      <div class="ba-captions reveal">
+        <div class="ba-cap"><strong>Было:</strong> <span id="ba-before-desc">Трава по пояс, сухие ветки, старые листья и заваленный проход.</span></div>
+        <div class="ba-cap"><strong>Стало:</strong> <span id="ba-after-desc">Ровный покос, сложенная поленница, чистые дорожки — можно ставить самовар.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALCULATOR + SNT + PLOT NUMBER + PHOTO UPLOAD -->
+  <section id="calculator" class="sec sec--linen">
+    <div class="wrap">
+      <div class="split-head reveal">
+        <div>
+          <span class="eyebrow">Оценка за 5 минут</span>
+          <h2 class="h2">Прикинуть цену и скинуть фото Николаю</h2>
+        </div>
+        <p class="lead">Выберите СНТ, укажите номер участка и приложите фото — заявка улетит прямо в Telegram Николаю с аккуратным расчётом.</p>
+      </div>
+
+      <div class="calc-grid reveal">
+        <form id="lead-form" class="form-sheet">
+          <!-- Anti-spam honeypot field (invisible to humans, traps bots) -->
+          <input id="hp-website" type="text" name="website" autocomplete="off" tabindex="-1" style="position:absolute;left:-9999px;opacity:0;" aria-hidden="true" />
+          <div class="fblock">
+            <label class="flabel">1. Что нужно сделать (<span id="calc-season-name">Зима</span>)</label>
+            <div id="calc-service-chips" class="chips"></div>
+          </div>
+
+          <div class="fblock">
+            <div class="frow">
+              <label class="flabel" id="volume-label" for="volume-range">2. Объём работ</label>
+              <strong id="volume-value" class="fval">8 соток</strong>
+            </div>
+            <input id="volume-range" type="range" min="2" max="30" value="8" class="slider" />
+          </div>
+
+          <div class="fblock">
+            <label class="flabel">3. Состояние участка</label>
+            <div class="chips" id="complexity-chips">
+              <button type="button" class="chip is-active" data-mult="1.0">Обычное</button>
+              <button type="button" class="chip" data-mult="1.35">Запущено / плотно</button>
+              <button type="button" class="chip" data-mult="1.75">Сложно (у крыши / проводов)</button>
+            </div>
+          </div>
+
+          <div class="fblock">
+            <label class="flabel">4. Ваше СНТ и номер участка <span class="flabel-hint">(в «Лесном-1» и «Озёрном» выезд бесплатный!)</span></label>
+            <div class="chips" id="snt-chips">
+              <button type="button" class="chip is-active" data-snt="СНТ «Лесное-1»" data-travel="0">СНТ «Лесное-1» · 0 ₽ выезд</button>
+              <button type="button" class="chip" data-snt="СНТ «Озёрное»" data-travel="0">СНТ «Озёрное» · 0 ₽ выезд</button>
+              <button type="button" class="chip" data-snt="Другое СНТ" data-travel="500">Другое СНТ (+500 ₽ дорога)</button>
+            </div>
+            <div class="fcols" style="margin-top: 10px;">
+              <input id="snt-custom" class="input" type="text" placeholder="Название СНТ или деревни" hidden />
+              <input id="plot-number" class="input" type="text" placeholder="Номер участка (например, уч. 42)" />
+            </div>
+          </div>
+
+          <div class="fblock">
+            <label class="flabel">5. Когда нужно сделать?</label>
+            <div class="chips" id="urgency-chips">
+              <button type="button" class="chip is-active" data-urg="На этой неделе">На этой неделе</button>
+              <button type="button" class="chip" data-urg="К ближайшим выходным">К выходным</button>
+              <button type="button" class="chip" data-urg="Срочно (сегодня–завтра)">Срочно</button>
+              <button type="button" class="chip" data-urg="К конкретной дате">К дате…</button>
+            </div>
+            <input id="target-date" class="input" type="date" style="margin-top: 10px; max-width: 240px;" hidden />
+          </div>
+
+          <div class="fblock">
+            <label class="checkbox-row check-line">
+              <input id="discount-check" type="checkbox" />
+              <span>Пенсионер или постоянный клиент (−10%)</span>
+            </label>
+          </div>
+
+          <div class="fblock">
+            <label class="flabel" for="photo-input">6. Фото участка, дров или дерева (до 3 шт.)</label>
+            <label class="dropzone" for="photo-input">
+              <input id="photo-input" type="file" accept="image/*" multiple hidden />
+              <strong>+ Прикрепить фото с телефона или ПК</strong>
+              <span>По фото сразу скажу точную цену без лишних вопросов</span>
+            </label>
+            <div id="photo-previews" class="thumbs"></div>
+          </div>
+
+          <div class="fcols">
+            <div class="fblock">
+              <label class="flabel" for="client-name">Как к вам обращаться</label>
+              <input id="client-name" class="input" type="text" placeholder="Ольга" required />
+            </div>
+            <div class="fblock">
+              <label class="flabel" for="client-contact">Телефон или @Telegram</label>
+              <input id="client-contact" class="input" type="text" placeholder="+7 999 123-45-67" required />
+            </div>
+          </div>
+
+          <div class="fblock">
+            <label class="flabel" for="client-comment">Комментарий (когда удобно, детали)</label>
+            <textarea id="client-comment" class="input" rows="2" placeholder="Нужно убрать листья и попилить дрова к выходным"></textarea>
+          </div>
+
+          <div class="submit-bar">
+            <div>
+              <div class="submit-bar__sub">Предварительный ориентир</div>
+              <div id="estimate-price" class="submit-bar__price">от 3 600 ₽</div>
+            </div>
+            <button type="submit" class="btn-solid">Отправить заявку с фото</button>
+          </div>
+
+          <div id="lead-status" class="lead-status" hidden></div>
+        </form>
+
+        <aside class="tg-sheet">
+          <div class="tg-sheet__head">Так заявка придёт Николаю</div>
+          <pre id="tg-preview" class="tg-preview"></pre>
+          <a id="direct-tg-btn" href="https://t.me/nikolasss17" target="_blank" rel="noopener" class="btn-line btn-line--icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+            Написать сразу в Telegram
+          </a>
+          <a id="direct-wa-btn" href="https://api.whatsapp.com/send?phone=79661316998" target="_blank" rel="noopener" class="btn-line btn-line--icon btn-line--muted">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.82 14.01c-.25.7-1.45 1.33-2 1.41-.51.08-1.17.11-1.88-.12-.43-.14-.99-.32-1.7-.63-2.99-1.29-4.94-4.3-5.09-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.08.92 2.23.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.02 2.1 1.33 2.4 1.48.3.15.47.12.65-.07.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.08.12.08.72-.17 1.42z"/></svg>
+            Написать в WhatsApp
+          </a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <div>
+        <strong>Николай · Свой мастер в СНТ «Лесное-1» и «Озёрное»</strong>
+        <div class="footer__contacts">
+          <a href="tel:+79661316998" class="contact-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+            +7 (966) 131-69-98
+          </a>
+          <a href="https://t.me/nikolasss17" target="_blank" rel="noopener" class="contact-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+            Telegram
+          </a>
+          <a href="https://api.whatsapp.com/send?phone=79661316998" target="_blank" rel="noopener" class="contact-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.82 14.01c-.25.7-1.45 1.33-2 1.41-.51.08-1.17.11-1.88-.12-.43-.14-.99-.32-1.7-.63-2.99-1.29-4.94-4.3-5.09-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.08.92 2.23.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.02 2.1 1.33 2.4 1.48.3.15.47.12.65-.07.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.08.12.08.72-.17 1.42z"/></svg>
+            WhatsApp
+          </a>
+        </div>
+      </div>
+      <div class="footer__sub">Сайт-визитка · 2026</div>
+    </div>
+  </footer>
+
+  <!-- LARGE CUTOUT GUIDE NIKOLAY ("Добрый сосед с кружкой чая и пальцем") -->
+  <div id="nikolas-buddy" class="guide" aria-label="Николай-гид — потяни посильнее чтобы сменить сезон">
+    <div id="buddy-bubble" class="guide__bubble is-hidden">
+      <button id="buddy-close" class="guide__close" type="button" aria-label="Закрыть">×</button>
+      <p id="buddy-text">Сто лет, сто зим! Потяни меня посильнее вбок — переключу сезон, или кидай фото участка, потом и чайку попьём!</p>
+      <div class="guide__actions">
+        <button id="buddy-spin-btn" class="guide__btn" type="button">Другой сезон ↻</button>
+        <a href="#calculator" class="guide__btn guide__btn--dark">Скинуть фото</a>
+      </div>
+    </div>
+
+    <button id="buddy-trigger" class="guide__figure" type="button" title="Потяни сильно влево/вправо чтобы сменить сезон, или нажми">
+      <img id="guide-img" src="assets/nikolas_winter.png" alt="Николай — добрый сосед" class="guide__img"
+           onerror="this.src='assets/nikolas_guide.png';" />
+      <!-- Animated glowing swipe-trail hint right over Nikolay until user pulls once -->
+      <span id="guide-swipe-hint" class="guide__swipe" aria-hidden="true">
+        <span class="guide__swipe-trail"></span>
+        <span class="guide__swipe-dot"></span>
+      </span>
+      <span class="guide__badge" id="guide-badge">← Потяни за меня!</span>
+    </button>
+  </div>
+
+  <!-- POWER OUTAGE EASTER EGG OVERLAY (full pitch black shock -> centered comedy text -> bulb restore!) -->
+  <div id="blackout-overlay" class="blackout" aria-hidden="true">
+    <div class="blackout__center">
+      <div id="blackout-line-1" class="blackout__line"></div>
+      <div id="blackout-line-2" class="blackout__sub"></div>
+    </div>
+  </div>
+
+  <!-- RED LANCER X DEPARTURE OVERLAY ("Считайте, выдвинулся!") -->
+  <div id="lancer-stage" class="lancer-stage" aria-hidden="true">
+    <div id="lancer-toast" class="lancer-toast">Принял заявку! Считайте, уже выдвинулся!</div>
+    <img id="lancer-car" src="assets/red_lancer.png" alt="Красный Mitsubishi Lancer X" class="lancer-car" />
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
