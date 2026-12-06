@@ -156,11 +156,17 @@ function swapSeasonVideo(seasonKey) {
     };
     nextVid.loop = true;
     clearTimeout(window.__seasonTimer);
-    window.__seasonTimer = setTimeout(() => {
-      if (document.body.classList.contains("is-a11y")) return;
-      const nextKey = SEASONS_ORDER[(SEASONS_ORDER.indexOf(currentSeason) + 1) % 4];
-      setSeason(nextKey);
-    }, 11000);
+    const scheduleNextSeason = () => {
+      window.__seasonTimer = setTimeout(() => {
+        if (document.body.classList.contains("is-a11y") || window.scrollY > window.innerHeight * 0.45) {
+          scheduleNextSeason();
+          return;
+        }
+        const nextKey = SEASONS_ORDER[(SEASONS_ORDER.indexOf(currentSeason) + 1) % 4];
+        setSeason(nextKey);
+      }, 11000);
+    };
+    scheduleNextSeason();
     nextVid.ontimeupdate = null;
     nextVid.onended = null;
     nextVid.onerror = tryLoad;
