@@ -141,6 +141,8 @@ function swapSeasonVideo(seasonKey) {
     const src = candidates[idx++];
     nextVid.onloadeddata = () => {
       const isA11y = document.body.classList.contains("is-a11y");
+      // Smooth cinematic pacing: slightly slow down short (<7.5s) clips so they never flash by or loop twice
+      nextVid.playbackRate = (nextVid.duration && nextVid.duration < 7.5) ? 0.78 : 1.0;
       if (isA11y) {
         nextVid.pause();
       } else {
@@ -154,21 +156,26 @@ function swapSeasonVideo(seasonKey) {
       setTimeout(() => { prevVid.classList.remove("is-under"); }, 1250);
       activeVideoSlot = nextSlot;
     };
-    nextVid.loop = true;
+    nextVid.loop = false;
     clearTimeout(window.__seasonTimer);
-    const scheduleNextSeason = () => {
-      window.__seasonTimer = setTimeout(() => {
-        if (document.body.classList.contains("is-a11y") || window.scrollY > window.innerHeight * 0.45) {
-          scheduleNextSeason();
-          return;
-        }
-        const nextKey = SEASONS_ORDER[(SEASONS_ORDER.indexOf(currentSeason) + 1) % 4];
-        setSeason(nextKey);
-      }, 11000);
-    };
-    scheduleNextSeason();
     nextVid.ontimeupdate = null;
-    nextVid.onended = null;
+    nextVid.onended = () => {
+      if (document.body.classList.contains("is-a11y")) return;
+      if (window.scrollY > window.innerHeight * 0.45) {
+        // User is reading below the hero: wait silently until they scroll back to top
+        const waitTop = () => {
+          window.__seasonTimer = setTimeout(() => {
+            if (window.scrollY > window.innerHeight * 0.45) { waitTop(); return; }
+            const nk = SEASONS_ORDER[(SEASONS_ORDER.indexOf(currentSeason) + 1) % 4];
+            setSeason(nk);
+          }, 2500);
+        };
+        waitTop();
+        return;
+      }
+      const nextKey = SEASONS_ORDER[(SEASONS_ORDER.indexOf(currentSeason) + 1) % 4];
+      setSeason(nextKey);
+    };
     nextVid.onerror = tryLoad;
     nextVid.src = src;
     nextVid.load();
