@@ -481,30 +481,57 @@ function initBuddyWidget() {
   });
 }
 
-// Seasonal spark trail for BOTH desktop mouse AND mobile touch (always detects clicks via capture!)
+// Seasonal spark trail + visible offset floating working-tool icon on mobile touch!
 (function initCursorTrail() {
   const COLORS = { spring: "#9BE09E", summer: "#F2C14E", autumn: "#E09B4A", winter: "#CBE8FF" };
+  const TOOL_SVG = {
+    autumn: `<svg viewBox="0 0 32 32"><g transform="rotate(-30 16 16)"><rect x="2" y="12" width="16" height="6" rx="3" fill="#FFF" stroke="#111813" stroke-width="1.8"/><rect x="15" y="8.5" width="11" height="11" rx="2.5" fill="#FF6A2B" stroke="#111813" stroke-width="1.8"/></g></svg>`,
+    winter: `<svg viewBox="0 0 32 32"><g transform="rotate(-30 16 16)"><rect x="2" y="9" width="11" height="13" rx="2" fill="#2563EB" stroke="#111813" stroke-width="1.8"/><circle cx="6.5" cy="15" r="3.2" fill="#FFF"/><rect x="13" y="14" width="13" height="3.5" rx="1.5" fill="#C88A4B" stroke="#111813" stroke-width="1.6"/></g></svg>`,
+    spring: `<svg viewBox="0 0 32 32"><g transform="rotate(-30 16 16)"><path d="M8 7v17" stroke="#111813" stroke-width="3.4" stroke-linecap="round"/><path d="M2 9h6M2 13h6M2 17h6M2 21h6" stroke="#111813" stroke-width="2" stroke-linecap="round"/><rect x="8" y="14" width="20" height="3.5" rx="1.5" fill="#C88A4B" stroke="#111813" stroke-width="1.6"/></g></svg>`,
+    summer: `<svg viewBox="0 0 32 32"><g transform="rotate(-20 16 16)"><path d="M2 12C6 6 14 5 18 10L14 13C11 10 6 10 2 12Z" fill="#FFF" stroke="#111813" stroke-width="1.8"/><path d="M16 11L28 27" stroke="#C88A4B" stroke-width="3.2" stroke-linecap="round"/></g></svg>`,
+  };
+  const ghost = document.createElement("div");
+  ghost.className = "touch-tool-ghost";
+  document.body.appendChild(ghost);
+  let ghostTimer = null;
+  let swing = false;
+
+  const showTouchTool = (x, y) => {
+    if (document.body.classList.contains("is-a11y")) return;
+    swing = !swing;
+    ghost.innerHTML = TOOL_SVG[currentSeason] || TOOL_SVG.autumn;
+    ghost.style.left = x + "px";
+    ghost.style.top = (y - 10) + "px";
+    ghost.style.transform = `translate(-50%, -140%) rotate(${swing ? -52 : -22}deg) scale(1.06)`;
+    ghost.classList.add("is-show");
+    clearTimeout(ghostTimer);
+    ghostTimer = setTimeout(() => ghost.classList.remove("is-show"), 420);
+  };
+
   let last = 0;
   let pressed = false;
-  const spawn = (x, y, hot) => {
+  const spawn = (x, y, hot, isTouch = false) => {
     const dot = document.createElement("span");
-    dot.className = hot ? "cursor-spark cursor-spark--hot" : "cursor-spark";
-    dot.style.left = x + "px";
-    dot.style.top = y + "px";
+    dot.className = "cursor-spark" + (hot ? " cursor-spark--hot" : "") + (isTouch ? " cursor-spark--touch" : "");
+    // Offset touch sparks ~38px above finger so thumb never hides them!
+    dot.style.left = (x + (isTouch ? (Math.random() - 0.5) * 26 : 0)) + "px";
+    dot.style.top = (y - (isTouch ? 38 : 0)) + "px";
     dot.style.background = COLORS[currentSeason] || "#E09B4A";
     document.body.appendChild(dot);
-    const spread = hot ? 38 : 20;
+    const spread = isTouch ? 52 : (hot ? 38 : 20);
     requestAnimationFrame(() => {
-      dot.style.transform = `translate(${(Math.random() - 0.5) * spread}px, ${(hot ? 18 : 10) + Math.random() * 18}px) scale(0.15)`;
+      dot.style.transform = `translate(${(Math.random() - 0.5) * spread}px, ${(isTouch ? -24 : (hot ? 18 : 10)) + (Math.random() - 0.5) * 24}px) scale(0.18)`;
       dot.style.opacity = "0";
     });
-    setTimeout(() => dot.remove(), 600);
+    setTimeout(() => dot.remove(), 650);
   };
   window.addEventListener("pointerdown", (e) => {
     if (document.body.classList.contains("is-a11y")) return;
+    const isTouch = e.pointerType === "touch";
     pressed = true;
     document.body.classList.add("is-pressing");
-    for (let i = 0; i < 8; i++) spawn(e.clientX, e.clientY, true);
+    if (isTouch) showTouchTool(e.clientX, e.clientY);
+    for (let i = 0; i < (isTouch ? 7 : 8); i++) spawn(e.clientX, e.clientY, true, isTouch);
   }, { passive: true, capture: true });
   const endPress = () => { pressed = false; document.body.classList.remove("is-pressing"); };
   window.addEventListener("pointerup", endPress, { passive: true, capture: true });
@@ -514,19 +541,21 @@ function initBuddyWidget() {
     const isTouch = e.pointerType === "touch";
     const hot = pressed || isTouch;
     const now = performance.now();
-    if (now - last < (hot ? 12 : 42)) return;
+    if (now - last < (hot ? 16 : 42)) return;
     last = now;
-    spawn(e.clientX, e.clientY, hot);
-    if (hot) spawn(e.clientX + (Math.random() - 0.5) * 14, e.clientY + (Math.random() - 0.5) * 14, true);
+    if (isTouch) showTouchTool(e.clientX, e.clientY);
+    spawn(e.clientX, e.clientY, hot, isTouch);
+    if (hot) spawn(e.clientX + (Math.random() - 0.5) * 18, e.clientY + (Math.random() - 0.5) * 14, true, isTouch);
   }, { passive: true, capture: true });
   window.addEventListener("touchmove", (e) => {
     if (document.body.classList.contains("is-a11y") || !e.touches.length) return;
     const now = performance.now();
-    if (now - last < 18) return;
+    if (now - last < 22) return;
     last = now;
     const t = e.touches[0];
-    spawn(t.clientX, t.clientY, true);
-    spawn(t.clientX + (Math.random() - 0.5) * 16, t.clientY + (Math.random() - 0.5) * 16, true);
+    showTouchTool(t.clientX, t.clientY);
+    spawn(t.clientX, t.clientY, true, true);
+    spawn(t.clientX + (Math.random() - 0.5) * 20, t.clientY, true, true);
   }, { passive: true, capture: true });
 })();
 
