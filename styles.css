@@ -1020,3 +1020,23 @@ input, textarea, a[href^="tel:"] { user-select: text; -webkit-user-select: text;
     cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M3 3L14 9L9 14Z' fill='%23E2E8F0' stroke='%23111813' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M10 13L13 10L34 31L31 34Z' fill='%23E85D22' stroke='%23111813' stroke-width='2.2'/%3E%3Crect x='18' y='10' width='10' height='26' rx='5' transform='rotate(-45 23 23)' fill='%23E85D22' stroke='%23111813' stroke-width='2.2'/%3E%3Ccircle cx='36' cy='36' r='4.2' fill='%23E09B4A' stroke='%23111813' stroke-width='2'/%3E%3Cpath d='M17 17L29 29' stroke='%23FFF5E6' stroke-opacity='0.65' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 3 3, crosshair !important;
   }
 }
+
+/* Contextual precision cursors inside Calculator (#lead-form = ballpoint pen, #volume-range = wooden ruler, #tg-preview = magnifying glass) */
+@media (pointer: fine) {
+  body:not(.is-a11y) #lead-form .chip,
+  body:not(.is-a11y) #lead-form .checkbox-row,
+  body:not(.is-a11y) #lead-form .checkbox-row *,
+  body:not(.is-a11y) #lead-form label:not(.dropzone),
+  body:not(.is-a11y) #lead-form button[type="submit"],
+  body:not(.is-a11y) #lead-form input[type="checkbox"] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M4 4L14 9L9 14Z' fill='%23CBD5E1' stroke='%23111813' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='4.5' cy='4.5' r='1.8' fill='%231E40AF'/%3E%3Crect x='14' y='9' width='9' height='27' rx='4' transform='rotate(-45 18 22)' fill='%231D4ED8' stroke='%23111813' stroke-width='2.2'/%3E%3Cpath d='M25 18L34 27' stroke='%2393C5FD' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M33 33L39 39' stroke='%23E09B4A' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") 4 4, pointer !important;
+  }
+  body:not(.is-a11y) #volume-range,
+  body:not(.is-a11y) #volume-range::-webkit-slider-thumb {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg transform='rotate(-22 22 22)'%3E%3Crect x='3' y='15' width='38' height='14' rx='2.5' fill='%23E7B868' stroke='%23111813' stroke-width='2.2'/%3E%3Cpath d='M9 15v6M14 15v4M19 15v7M24 15v4M29 15v6M34 15v4' stroke='%23111813' stroke-width='1.8' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") 12 20, ew-resize !important;
+  }
+  body:not(.is-a11y) .tg-sheet,
+  body:not(.is-a11y) #tg-preview {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Ccircle cx='18' cy='18' r='12' fill='%23BAE6FD' fill-opacity='0.65' stroke='%23111813' stroke-width='3'/%3E%3Cpath d='M12 13a7 7 0 0 1 8-2' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M27 27L40 40' stroke='%23111813' stroke-width='6.5' stroke-linecap='round'/%3E%3Cpath d='M27 27L40 40' stroke='%23C88A4B' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") 18 18, zoom-in !important;
+  }
+}
