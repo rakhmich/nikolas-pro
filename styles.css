@@ -827,3 +827,30 @@ body.is-a11y *, body.is-a11y *::before, body.is-a11y *::after {
   box-shadow: 0 0 12px rgba(255, 200, 96, 0.9), 0 1px 4px rgba(0, 0, 0, 0.45);
   opacity: 1;
 }
+
+/* Community Growing Guest Canvas */
+.guest-wall { padding: 56px 0 40px; }
+.wall-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.wall-colors { display: flex; gap: 8px; align-items: center; }
+.wall-swatch {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(24,38,30,0.22);
+  padding: 0; transition: transform 0.15s ease;
+}
+.wall-swatch.is-active { transform: scale(1.18); border-color: #111813; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #D95B2B; }
+.wall-btn {
+  padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(24,38,30,0.2);
+  background: #fff; color: #18261E; font: 600 13px/1 "Onest", sans-serif;
+}
+.wall-btn--primary { background: #18261E; color: #F5EFE6; border-color: #18261E; }
+.wall-canvas-wrap {
+  border-radius: 18px; overflow: hidden; border: 2px dashed rgba(24,38,30,0.24);
+  background: #FAF7F0; box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+}
+#guest-canvas {
+  display: block; width: 100%; height: auto; touch-action: none;
+  background-image: radial-gradient(rgba(24,38,30,0.09) 1px, transparent 1px);
+  background-size: 20px 20px;
+}

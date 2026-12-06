@@ -667,3 +667,86 @@ window.addEventListener("DOMContentLoaded", () => {
   }, { threshold: 0.1 });
   document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 });
+
+// Community Growing Guest Canvas ("Полотно соседей")
+(function initGuestWall() {
+  const cv = document.getElementById("guest-canvas");
+  if (!cv) return;
+  const c = cv.getContext("2d");
+  const cntEl = document.getElementById("wall-guests-cnt");
+  const saveBtn = document.getElementById("wall-save-btn");
+  const clearBtn = document.getElementById("wall-clear-btn");
+
+  let color = "#18261E";
+  let drawing = false;
+  let lastPt = null;
+  let guests = Number(localStorage.getItem("nikolas_wall_cnt") || "1");
+  let savedImg = localStorage.getItem("nikolas_wall_img") || "";
+  let savedH = Number(localStorage.getItem("nikolas_wall_h") || "240");
+
+  cv.height = Math.min(1200, Math.max(240, savedH));
+  if (cntEl) cntEl.textContent = String(guests);
+
+  const restoreSaved = () => {
+    c.clearRect(0, 0, cv.width, cv.height);
+    if (savedImg) {
+      const im = new Image();
+      im.onload = () => c.drawImage(im, 0, 0);
+      im.src = savedImg;
+    }
+  };
+  restoreSaved();
+
+  document.querySelectorAll("#wall-colors .wall-swatch").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#wall-colors .wall-swatch").forEach((x) => x.classList.remove("is-active"));
+      b.classList.add("is-active");
+      color = b.dataset.col || "#18261E";
+    });
+  });
+
+  const getPt = (e) => {
+    const r = cv.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * cv.width, y: ((e.clientY - r.top) / r.height) * cv.height };
+  };
+
+  cv.addEventListener("pointerdown", (e) => {
+    drawing = true;
+    cv.setPointerCapture(e.pointerId);
+    lastPt = getPt(e);
+  });
+  cv.addEventListener("pointermove", (e) => {
+    if (!drawing || !lastPt) return;
+    const p = getPt(e);
+    c.strokeStyle = color;
+    c.lineWidth = 4;
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    c.beginPath();
+    c.moveTo(lastPt.x, lastPt.y);
+    c.lineTo(p.x, p.y);
+    c.stroke();
+    lastPt = p;
+  });
+  cv.addEventListener("pointerup", () => { drawing = false; lastPt = null; });
+  cv.addEventListener("pointercancel", () => { drawing = false; lastPt = null; });
+
+  clearBtn?.addEventListener("click", restoreSaved);
+
+  saveBtn?.addEventListener("click", () => {
+    const snap = cv.toDataURL("image/png");
+    const nextH = Math.min(1200, cv.height + 40);
+    guests += 1;
+    cv.height = nextH;
+    const im = new Image();
+    im.onload = () => {
+      c.drawImage(im, 0, 0);
+      savedImg = cv.toDataURL("image/png");
+      localStorage.setItem("nikolas_wall_img", savedImg);
+      localStorage.setItem("nikolas_wall_h", String(nextH));
+      localStorage.setItem("nikolas_wall_cnt", String(guests));
+      if (cntEl) cntEl.textContent = String(guests);
+    };
+    im.src = snap;
+  });
+})();
