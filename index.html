@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body data-season="winter">
 
@@ -270,28 +270,38 @@
     </div>
   </section>
 
-  <!-- COMMUNITY GROWING GUEST CANVAS ("Полотно соседей") -->
+  <!-- COMMUNITY GROWING GUEST CANVAS ("Полотно соседей · Участки и коллабы") -->
   <section id="guest-wall" class="section guest-wall">
     <div class="wrap">
-      <span class="eyebrow">Живая стена СНТ · <span id="wall-guests-cnt">1</span> отметок</span>
-      <h2 class="section__title">Полотно соседей — оставьте след</h2>
-      <p class="section__lead">Нарисуйте что-нибудь или оставьте подпись — с каждым новым гостем полотно подрастает чуть ниже.</p>
-      <div class="wall-toolbar">
-        <div class="wall-colors" id="wall-colors">
-          <button type="button" class="wall-swatch is-active" data-col="#18261E" style="background:#18261E;" aria-label="Тёмно-зелёный"></button>
-          <button type="button" class="wall-swatch" data-col="#D95B2B" style="background:#D95B2B;" aria-label="Оранжевый"></button>
-          <button type="button" class="wall-swatch" data-col="#E09B4A" style="background:#E09B4A;" aria-label="Янтарный"></button>
-          <button type="button" class="wall-swatch" data-col="#2E7D4F" style="background:#2E7D4F;" aria-label="Лесной"></button>
-          <button type="button" class="wall-swatch" data-col="#2B6CB0" style="background:#2B6CB0;" aria-label="Синий"></button>
+      <span class="eyebrow">Живая стена СНТ · <span id="wall-guests-cnt">1</span> участков</span>
+      <h2 class="section__title">Полотно соседей — свой участок или коллаб</h2>
+      <p class="section__lead">У каждого гостя своя зона — чужие рисунки не затираются. Хотите порисовать вместе? Нажмите «🤝 Коллаб» на любом участке ниже.</p>
+
+      <div class="wall-editor">
+        <div class="wall-toolbar">
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <span id="wall-mode-badge" class="wall-mode-badge">✨ Новый участок</span>
+            <input id="wall-author" class="wall-input" type="text" maxlength="26" placeholder="Подпись (напр. Участок 14 · Илья)" />
+          </div>
+          <div class="wall-colors" id="wall-colors">
+            <button type="button" class="wall-swatch is-active" data-col="#18261E" style="background:#18261E;" aria-label="Тёмно-зелёный"></button>
+            <button type="button" class="wall-swatch" data-col="#D95B2B" style="background:#D95B2B;" aria-label="Оранжевый"></button>
+            <button type="button" class="wall-swatch" data-col="#E09B4A" style="background:#E09B4A;" aria-label="Янтарный"></button>
+            <button type="button" class="wall-swatch" data-col="#2E7D4F" style="background:#2E7D4F;" aria-label="Лесной"></button>
+            <button type="button" class="wall-swatch" data-col="#2B6CB0" style="background:#2B6CB0;" aria-label="Синий"></button>
+            <input id="wall-size" type="range" min="2" max="12" value="4" title="Толщина кисти" style="width:72px; accent-color:#D95B2B;" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" id="wall-save-btn" class="wall-btn wall-btn--primary">Поставить на стену ✓</button>
+            <button type="button" id="wall-clear-btn" class="wall-btn">Сбросить штрих</button>
+          </div>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <button type="button" id="wall-save-btn" class="wall-btn wall-btn--primary">Сохранить и расширить (+40px) ✓</button>
-          <button type="button" id="wall-clear-btn" class="wall-btn">Очистить мой штрих</button>
+        <div class="wall-canvas-wrap">
+          <canvas id="guest-canvas" width="720" height="240"></canvas>
         </div>
       </div>
-      <div class="wall-canvas-wrap">
-        <canvas id="guest-canvas" width="960" height="240"></canvas>
-      </div>
+
+      <div id="wall-plots-grid" class="wall-plots-grid"></div>
     </div>
   </section>
 
@@ -355,6 +365,6 @@
     <img id="lancer-car" src="assets/red_lancer.png" alt="Красный Mitsubishi Lancer X" class="lancer-car" />
   </div>
 
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

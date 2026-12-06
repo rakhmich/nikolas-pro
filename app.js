@@ -668,7 +668,7 @@ window.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 });
 
-// Community Growing Guest Canvas ("Полотно соседей")
+// Community Growing Guest Canvas ("Полотно соседей · Участки и коллабы")
 (function initGuestWall() {
   const cv = document.getElementById("guest-canvas");
   if (!cv) return;
@@ -676,26 +676,57 @@ window.addEventListener("DOMContentLoaded", () => {
   const cntEl = document.getElementById("wall-guests-cnt");
   const saveBtn = document.getElementById("wall-save-btn");
   const clearBtn = document.getElementById("wall-clear-btn");
+  const gridEl = document.getElementById("wall-plots-grid");
+  const modeBadge = document.getElementById("wall-mode-badge");
+  const authorIn = document.getElementById("wall-author");
+  const sizeIn = document.getElementById("wall-size");
 
   let color = "#18261E";
   let drawing = false;
   let lastPt = null;
-  let guests = Number(localStorage.getItem("nikolas_wall_cnt") || "1");
-  let savedImg = localStorage.getItem("nikolas_wall_img") || "";
-  let savedH = Number(localStorage.getItem("nikolas_wall_h") || "240");
+  let collabId = null;
+  let baseImg = "";
+  let plots = [];
+  try { plots = JSON.parse(localStorage.getItem("nikolas_wall_plots_v2") || "[]"); } catch {}
 
-  cv.height = Math.min(1200, Math.max(240, savedH));
-  if (cntEl) cntEl.textContent = String(guests);
-
-  const restoreSaved = () => {
+  const restoreBase = () => {
     c.clearRect(0, 0, cv.width, cv.height);
-    if (savedImg) {
+    if (baseImg) {
       const im = new Image();
-      im.onload = () => c.drawImage(im, 0, 0);
-      im.src = savedImg;
+      im.onload = () => c.drawImage(im, 0, 0, cv.width, cv.height);
+      im.src = baseImg;
     }
   };
-  restoreSaved();
+
+  const renderPlots = () => {
+    if (cntEl) cntEl.textContent = String(plots.length);
+    if (!gridEl) return;
+    gridEl.innerHTML = plots.map((p, idx) => `
+      <article class="wall-plot-card" style="animation-delay:${Math.min(idx * 0.05, 0.35)}s">
+        <img src="${p.img}" alt="${p.author}" loading="lazy" />
+        <div class="wall-plot-card__foot">
+          <div>
+            <strong>${p.author}</strong>
+            ${p.collabs > 0 ? `<span style="color:#D95B2B;font-weight:600;"> · 🤝 +${p.collabs}</span>` : ""}
+          </div>
+          <button type="button" class="wall-collab-btn" data-collab="${p.id}">🤝 Коллаб</button>
+        </div>
+      </article>
+    `).join("");
+    gridEl.querySelectorAll("[data-collab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = plots.find((x) => x.id === btn.dataset.collab);
+        if (!target) return;
+        collabId = target.id;
+        baseImg = target.img;
+        if (modeBadge) modeBadge.textContent = `🤝 Коллаб: ${target.author}`;
+        if (saveBtn) saveBtn.textContent = "Сохранить коллаб ✓";
+        restoreBase();
+        cv.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+  };
+  renderPlots();
 
   document.querySelectorAll("#wall-colors .wall-swatch").forEach((b) => {
     b.addEventListener("click", () => {
@@ -719,7 +750,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if (!drawing || !lastPt) return;
     const p = getPt(e);
     c.strokeStyle = color;
-    c.lineWidth = 4;
+    c.lineWidth = Number(sizeIn?.value || 4);
     c.lineCap = "round";
     c.lineJoin = "round";
     c.beginPath();
@@ -731,22 +762,28 @@ window.addEventListener("DOMContentLoaded", () => {
   cv.addEventListener("pointerup", () => { drawing = false; lastPt = null; });
   cv.addEventListener("pointercancel", () => { drawing = false; lastPt = null; });
 
-  clearBtn?.addEventListener("click", restoreSaved);
+  clearBtn?.addEventListener("click", restoreBase);
 
   saveBtn?.addEventListener("click", () => {
-    const snap = cv.toDataURL("image/png");
-    const nextH = Math.min(1200, cv.height + 40);
-    guests += 1;
-    cv.height = nextH;
-    const im = new Image();
-    im.onload = () => {
-      c.drawImage(im, 0, 0);
-      savedImg = cv.toDataURL("image/png");
-      localStorage.setItem("nikolas_wall_img", savedImg);
-      localStorage.setItem("nikolas_wall_h", String(nextH));
-      localStorage.setItem("nikolas_wall_cnt", String(guests));
-      if (cntEl) cntEl.textContent = String(guests);
-    };
-    im.src = snap;
+    const img = cv.toDataURL("image/png");
+    if (collabId) {
+      const target = plots.find((x) => x.id === collabId);
+      if (target) {
+        target.img = img;
+        target.collabs = (target.collabs || 0) + 1;
+      }
+    } else {
+      const author = (authorIn?.value || "").trim() || `Участок #${plots.length + 1}`;
+      plots.unshift({ id: "p_" + Date.now(), author, img, collabs: 0 });
+      plots = plots.slice(0, 24);
+    }
+    localStorage.setItem("nikolas_wall_plots_v2", JSON.stringify(plots));
+    collabId = null;
+    baseImg = "";
+    if (modeBadge) modeBadge.textContent = "✨ Новый участок";
+    if (saveBtn) saveBtn.textContent = "Поставить на стену ✓";
+    if (authorIn) authorIn.value = "";
+    c.clearRect(0, 0, cv.width, cv.height);
+    renderPlots();
   });
 })();

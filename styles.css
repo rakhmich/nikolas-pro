@@ -854,3 +854,39 @@ body.is-a11y *, body.is-a11y *::before, body.is-a11y *::after {
   background-image: radial-gradient(rgba(24,38,30,0.09) 1px, transparent 1px);
   background-size: 20px 20px;
 }
+
+.wall-editor { margin-bottom: 18px; }
+.wall-mode-badge {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px;
+  background: rgba(217, 91, 43, 0.13); color: #B84218; font: 700 12px/1 "Onest", sans-serif;
+}
+.wall-input {
+  padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(24,38,30,0.22);
+  background: #fff; color: #18261E; font: 500 13px/1 "Onest", sans-serif; min-width: 210px;
+}
+.wall-plots-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px;
+}
+@keyframes plotSpringIn {
+  0%   { opacity: 0; transform: translateY(18px) scale(0.94); }
+  70%  { opacity: 1; transform: translateY(-3px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.wall-plot-card {
+  background: #FAF7F0; border: 1px solid rgba(24,38,30,0.16); border-radius: 16px;
+  overflow: hidden; box-shadow: 0 8px 22px rgba(0,0,0,0.06);
+  animation: plotSpringIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wall-plot-card img {
+  display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: contain;
+  background: #FAF7F0; border-bottom: 1px solid rgba(24,38,30,0.08);
+}
+.wall-plot-card__foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; font-size: 12.5px; color: #18261E;
+}
+.wall-collab-btn {
+  padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(24,38,30,0.22);
+  background: #fff; color: #18261E; font: 600 11.5px/1 "Onest", sans-serif;
+}
+.wall-collab-btn:hover { background: #18261E; color: #F5EFE6; }
