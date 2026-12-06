@@ -481,9 +481,8 @@ function initBuddyWidget() {
   });
 }
 
-// Subtle seasonal cursor trail (desktop mouse only, brighter & denser when pressed!)
+// Seasonal spark trail for BOTH desktop mouse AND mobile touch (always detects clicks via capture!)
 (function initCursorTrail() {
-  if (!window.matchMedia || !window.matchMedia("(pointer: fine)").matches) return;
   const COLORS = { spring: "#9BE09E", summer: "#F2C14E", autumn: "#E09B4A", winter: "#CBE8FF" };
   let last = 0;
   let pressed = false;
@@ -494,26 +493,37 @@ function initBuddyWidget() {
     dot.style.top = y + "px";
     dot.style.background = COLORS[currentSeason] || "#E09B4A";
     document.body.appendChild(dot);
-    const spread = hot ? 34 : 18;
+    const spread = hot ? 38 : 20;
     requestAnimationFrame(() => {
-      dot.style.transform = `translate(${(Math.random() - 0.5) * spread}px, ${(hot ? 16 : 10) + Math.random() * 16}px) scale(0.15)`;
+      dot.style.transform = `translate(${(Math.random() - 0.5) * spread}px, ${(hot ? 18 : 10) + Math.random() * 18}px) scale(0.15)`;
       dot.style.opacity = "0";
     });
-    setTimeout(() => dot.remove(), 580);
+    setTimeout(() => dot.remove(), 600);
   };
   window.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "mouse" || document.body.classList.contains("is-a11y")) return;
+    if (document.body.classList.contains("is-a11y")) return;
     pressed = true;
-    for (let i = 0; i < 4; i++) spawn(e.clientX, e.clientY, true);
-  }, { passive: true });
-  window.addEventListener("pointerup", () => { pressed = false; }, { passive: true });
+    for (let i = 0; i < 5; i++) spawn(e.clientX, e.clientY, true);
+  }, { passive: true, capture: true });
+  window.addEventListener("pointerup", () => { pressed = false; }, { passive: true, capture: true });
+  window.addEventListener("pointercancel", () => { pressed = false; }, { passive: true, capture: true });
   window.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse" || document.body.classList.contains("is-a11y")) return;
+    if (document.body.classList.contains("is-a11y")) return;
+    const isTouch = e.pointerType === "touch";
+    const hot = pressed || isTouch;
     const now = performance.now();
-    if (now - last < (pressed ? 18 : 48)) return;
+    if (now - last < (hot ? 22 : 46)) return;
     last = now;
-    spawn(e.clientX, e.clientY, pressed);
-  }, { passive: true });
+    spawn(e.clientX, e.clientY, hot);
+  }, { passive: true, capture: true });
+  window.addEventListener("touchmove", (e) => {
+    if (document.body.classList.contains("is-a11y") || !e.touches.length) return;
+    const now = performance.now();
+    if (now - last < 28) return;
+    last = now;
+    const t = e.touches[0];
+    spawn(t.clientX, t.clientY, true);
+  }, { passive: true, capture: true });
 })();
 
 window.addEventListener("DOMContentLoaded", () => {
