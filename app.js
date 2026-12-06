@@ -389,6 +389,7 @@ function initBuddyWidget() {
   trigger.addEventListener("pointerdown", (e) => {
     if (blackoutBusy) return;
     startX = e.clientX; maxPull = 0; switched = false;
+    trigger.classList.add("is-pulling");
     trigger.style.transition = "none";
     trigger.setPointerCapture(e.pointerId);
   });
@@ -479,6 +480,7 @@ function initBuddyWidget() {
     }
   });
   trigger.addEventListener("pointerup", () => {
+    trigger.classList.remove("is-pulling");
     trigger.style.transition = "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)";
     trigger.style.transform = "translateX(0) rotate(0deg)";
     if (maxPull < 12) {
