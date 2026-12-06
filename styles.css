@@ -890,3 +890,7 @@ body.is-a11y *, body.is-a11y *::before, body.is-a11y *::after {
   background: #fff; color: #18261E; font: 600 11.5px/1 "Onest", sans-serif;
 }
 .wall-collab-btn:hover { background: #18261E; color: #F5EFE6; }
+
+/* Prevent accidental text selection while dragging/playing with sparks (keep inputs & phone selectable) */
+body { user-select: none; -webkit-user-select: none; }
+input, textarea, a[href^="tel:"] { user-select: text; -webkit-user-select: text; }
