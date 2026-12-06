@@ -141,8 +141,7 @@ function swapSeasonVideo(seasonKey) {
     const src = candidates[idx++];
     nextVid.onloadeddata = () => {
       const isA11y = document.body.classList.contains("is-a11y");
-      // Smooth cinematic pacing: slightly slow down short (<7.5s) clips so they never flash by or loop twice
-      nextVid.playbackRate = (nextVid.duration && nextVid.duration < 7.5) ? 0.78 : 1.0;
+      nextVid.playbackRate = 1.0;
       if (isA11y) {
         nextVid.pause();
       } else {
