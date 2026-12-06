@@ -1016,7 +1016,7 @@ input, textarea, a[href^="tel:"] { user-select: text; -webkit-user-select: text;
 }
 .wall-status { font-size: 12.5px; color: #9DE0C0; margin-top: 8px; min-height: 16px; }
 
-/* Compact crisp 32x32 precision cursors (pen, wooden ruler, loupe, magnetic stylus & flying paper plane for send buttons!) */
+.guide__figure { touch-action: none; }
 @media (pointer: fine) {
   body:not(.is-a11y) #guest-canvas,
   body.is-pressing:not(.is-a11y) #guest-canvas {

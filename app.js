@@ -161,24 +161,9 @@ function swapSeasonVideo(seasonKey) {
       activeVideoSlot = nextSlot;
     };
     nextVid.loop = false;
-    clearTimeout(window.__seasonTimer);
     nextVid.ontimeupdate = null;
     nextVid.onended = () => {
-      if (document.body.classList.contains("is-a11y") || window.__blackoutBusy) return;
-      if (window.scrollY > window.innerHeight * 0.45) {
-        // User is reading below the hero: wait silently until they scroll back to top
-        const waitTop = () => {
-          window.__seasonTimer = setTimeout(() => {
-            if (window.scrollY > window.innerHeight * 0.45) { waitTop(); return; }
-            const nk = SEASONS_ORDER[(SEASONS_ORDER.indexOf(currentSeason) + 1) % 4];
-            setSeason(nk);
-          }, 2500);
-        };
-        waitTop();
-        return;
-      }
-      const nextKey = SEASONS_ORDER[(SEASONS_ORDER.indexOf(currentSeason) + 1) % 4];
-      setSeason(nextKey);
+      if (typeof window.__advanceSeasonIfTop === "function") window.__advanceSeasonIfTop();
     };
     nextVid.onerror = tryLoad;
     nextVid.src = src;
@@ -186,6 +171,34 @@ function swapSeasonVideo(seasonKey) {
   };
   tryLoad();
 }
+
+// Independent scroll-aware season ticker: works even if mobile video hasn't buffered yet, pauses when scrolled down, resumes immediately when scrolled back up!
+(function initAutoSeasonClock() {
+  let paused = false;
+  window.__advanceSeasonIfTop = () => {
+    if (document.body.classList.contains("is-a11y") || window.__blackoutBusy) return;
+    if (window.scrollY > window.innerHeight * 0.45) { paused = true; return; }
+    paused = false;
+    const nextKey = SEASONS_ORDER[(SEASONS_ORDER.indexOf(currentSeason) + 1) % 4];
+    setSeason(nextKey);
+  };
+  window.__scheduleAutoSeason = () => {
+    clearTimeout(window.__seasonTimer);
+    window.__seasonTimer = setTimeout(() => {
+      window.__advanceSeasonIfTop();
+    }, 9500);
+  };
+  window.addEventListener("scroll", () => {
+    const atTop = window.scrollY <= window.innerHeight * 0.45;
+    if (!atTop) {
+      paused = true;
+      clearTimeout(window.__seasonTimer);
+    } else if (paused) {
+      paused = false;
+      window.__scheduleAutoSeason();
+    }
+  }, { passive: true });
+})();
 
 // 3. Subtle Living Atmosphere Particles
 const canvas = document.getElementById("particles-canvas");
@@ -277,6 +290,7 @@ function setSeason(seasonKey) {
   });
 
   swapSeasonVideo(seasonKey);
+  if (typeof window.__scheduleAutoSeason === "function") window.__scheduleAutoSeason();
   initParticles(s.particleType);
   renderEditorialList(s);
   selectedService = s.services[0];
@@ -382,13 +396,13 @@ function initBuddyWidget() {
     const absDx = Math.abs(dx);
     if (absDx > maxPull) maxPull = absDx;
 
-    const pull = Math.sign(dx) * Math.min(absDx * 0.55, 62);
-    trigger.style.transform = `translateX(${pull}px) rotate(${pull * 0.25}deg)`;
+    const pull = Math.sign(dx) * Math.min(Math.pow(absDx, 0.78) * 1.15, 58);
+    trigger.style.transform = `translateX(${pull}px) rotate(${pull * 0.14}deg)`;
 
-    if (absDx >= 18 && absDx < 82 && !switched) {
-      badge.textContent = absDx > 52 ? "Ещё чуть-чуть!!" : "Сильнее!!";
+    if (absDx >= 20 && absDx < 130 && !switched) {
+      badge.textContent = absDx > 90 ? "Во, пошла!!" : "Поднажми посильнее!!";
       badge.classList.add("is-stronger");
-    } else if (absDx >= 82 && !switched) {
+    } else if (absDx >= 130 && !switched) {
       switched = true;
       pullCount += 1;
       const hint = document.getElementById("guide-swipe-hint");
