@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body data-season="winter">
 
@@ -270,18 +270,19 @@
     </div>
   </section>
 
-  <!-- COMMUNITY GROWING GUEST CANVAS ("Полотно соседей · Участки и коллабы") -->
+  <!-- CHILDHOOD MAGNETIC DRAWING BOARD ("Магнитная доска соседей · Участки и коллабы") -->
   <section id="guest-wall" class="section guest-wall">
     <div class="wrap">
-      <span class="eyebrow">Живая стена СНТ · <span id="wall-guests-cnt">1</span> участков</span>
-      <h2 class="section__title">Полотно соседей — свой участок или коллаб</h2>
-      <p class="section__lead">У каждого гостя своя зона — чужие рисунки не затираются. Хотите порисовать вместе? Нажмите «🤝 Коллаб» на любом участке ниже.</p>
+      <span class="eyebrow">Живая стена СНТ · <span id="wall-guests-cnt">0</span> участков</span>
+      <h2 class="section__title">Магнитная доска соседей — оставьте след</h2>
+      <p class="section__lead">Рисуйте как на магнитной доске из детства — стирайте ластиком или сдвигайте нижний ползунок! После отправки на модерацию ваш участок появится на общей стене.</p>
 
-      <div class="wall-editor">
-        <div class="wall-toolbar">
-          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <div class="mag-board">
+        <div class="mag-board__top">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <span id="wall-mode-badge" class="wall-mode-badge">✨ Новый участок</span>
-            <input id="wall-author" class="wall-input" type="text" maxlength="26" placeholder="Подпись (напр. Участок 14 · Илья)" />
+            <input id="wall-author" class="wall-input" type="text" maxlength="28" placeholder="Участок / имя (напр. Уч. 14 · Илья)" />
+            <input id="wall-contact" class="wall-input" type="text" maxlength="32" placeholder="Тел. или @tg (для подтверждения)" />
           </div>
           <div class="wall-colors" id="wall-colors">
             <button type="button" class="wall-swatch is-active" data-col="#18261E" style="background:#18261E;" aria-label="Тёмно-зелёный"></button>
@@ -289,16 +290,24 @@
             <button type="button" class="wall-swatch" data-col="#E09B4A" style="background:#E09B4A;" aria-label="Янтарный"></button>
             <button type="button" class="wall-swatch" data-col="#2E7D4F" style="background:#2E7D4F;" aria-label="Лесной"></button>
             <button type="button" class="wall-swatch" data-col="#2B6CB0" style="background:#2B6CB0;" aria-label="Синий"></button>
-            <input id="wall-size" type="range" min="2" max="12" value="4" title="Толщина кисти" style="width:72px; accent-color:#D95B2B;" />
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <button type="button" id="wall-save-btn" class="wall-btn wall-btn--primary">Поставить на стену ✓</button>
-            <button type="button" id="wall-clear-btn" class="wall-btn">Сбросить штрих</button>
+            <button type="button" id="wall-eraser-btn" class="wall-btn" title="Точечный ластик">🧹 Ластик</button>
+            <input id="wall-size" type="range" min="2" max="16" value="4" title="Толщина" style="width:68px; accent-color:#D95B2B;" />
           </div>
         </div>
-        <div class="wall-canvas-wrap">
-          <canvas id="guest-canvas" width="720" height="240"></canvas>
+
+        <div class="mag-screen-wrap">
+          <canvas id="guest-canvas" width="760" height="260"></canvas>
+          <div id="mag-wiper-bar" class="mag-wiper-bar" aria-hidden="true"></div>
         </div>
+
+        <div class="mag-board__bottom">
+          <div class="mag-slider-track">
+            <span class="mag-slider-lbl">⇆ Сдвинь, чтобы стереть доску</span>
+            <input id="mag-wipe-slider" class="mag-wipe-slider" type="range" min="0" max="100" value="0" aria-label="Магнитный ползунок-стиралка" />
+          </div>
+          <button type="button" id="wall-save-btn" class="wall-btn wall-btn--primary">Отправить на стену ✓</button>
+        </div>
+        <div id="wall-status" class="wall-status"></div>
       </div>
 
       <div id="wall-plots-grid" class="wall-plots-grid"></div>

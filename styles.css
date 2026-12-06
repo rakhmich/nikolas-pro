@@ -894,3 +894,55 @@ body.is-a11y *, body.is-a11y *::before, body.is-a11y *::after {
 /* Prevent accidental text selection while dragging/playing with sparks (keep inputs & phone selectable) */
 body { user-select: none; -webkit-user-select: none; }
 input, textarea, a[href^="tel:"] { user-select: text; -webkit-user-select: text; }
+
+/* Childhood Magnetic Drawing Board Frame & Sliding Eraser */
+.mag-board {
+  background: linear-gradient(160deg, #273d30 0%, #1a2a21 100%);
+  border: 2px solid rgba(224, 155, 74, 0.35);
+  border-radius: 26px;
+  padding: 18px 20px 16px;
+  box-shadow: 0 20px 44px rgba(17, 24, 19, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  margin-bottom: 22px;
+}
+.mag-board__top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.mag-board .wall-mode-badge { background: rgba(224, 155, 74, 0.2); color: #F7D49A; }
+.mag-board .wall-input {
+  background: rgba(255, 255, 255, 0.94); border-color: rgba(255, 255, 255, 0.25); min-width: 190px;
+}
+.mag-board .wall-btn.is-active { background: #D95B2B; color: #fff; border-color: #D95B2B; }
+.mag-screen-wrap {
+  position: relative; border-radius: 16px; overflow: hidden;
+  background: #ECEAE2;
+  border: 4px solid #131f18;
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+.mag-wiper-bar {
+  position: absolute; top: 0; bottom: 0; left: 0%; width: 6px;
+  background: linear-gradient(180deg, #D95B2B, #E09B4A, #D95B2B);
+  box-shadow: 0 0 14px rgba(217, 91, 43, 0.7);
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+}
+.mag-wiper-bar.is-wiping { opacity: 1; }
+.mag-board__bottom {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  margin-top: 14px;
+}
+.mag-slider-track {
+  flex: 1 1 280px; display: flex; align-items: center; gap: 12px;
+  background: rgba(0, 0, 0, 0.28); padding: 8px 14px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.mag-slider-lbl { font-size: 12px; font-weight: 600; color: #D7D2C8; white-space: nowrap; }
+.mag-wipe-slider {
+  flex: 1; appearance: none; height: 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18); outline: none;
+}
+.mag-wipe-slider::-webkit-slider-thumb {
+  appearance: none; width: 28px; height: 22px; border-radius: 8px;
+  background: linear-gradient(180deg, #F08B49, #C94D1E);
+  border: 2px solid #FFF5E6; box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+.wall-status { font-size: 12.5px; color: #9DE0C0; margin-top: 8px; min-height: 16px; }

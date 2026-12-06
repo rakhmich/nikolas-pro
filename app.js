@@ -685,17 +685,23 @@ window.addEventListener("DOMContentLoaded", () => {
   const c = cv.getContext("2d");
   const cntEl = document.getElementById("wall-guests-cnt");
   const saveBtn = document.getElementById("wall-save-btn");
-  const clearBtn = document.getElementById("wall-clear-btn");
+  const eraserBtn = document.getElementById("wall-eraser-btn");
+  const wipeSlider = document.getElementById("mag-wipe-slider");
+  const wiperBar = document.getElementById("mag-wiper-bar");
+  const statusEl = document.getElementById("wall-status");
   const gridEl = document.getElementById("wall-plots-grid");
   const modeBadge = document.getElementById("wall-mode-badge");
   const authorIn = document.getElementById("wall-author");
+  const contactIn = document.getElementById("wall-contact");
   const sizeIn = document.getElementById("wall-size");
 
   let color = "#18261E";
+  let isEraser = false;
   let drawing = false;
   let lastPt = null;
   let collabId = null;
   let baseImg = "";
+  let lastWipeX = 0;
   let plots = [];
   try { plots = JSON.parse(localStorage.getItem("nikolas_wall_plots_v2") || "[]"); } catch {}
 
@@ -742,8 +748,32 @@ window.addEventListener("DOMContentLoaded", () => {
     b.addEventListener("click", () => {
       document.querySelectorAll("#wall-colors .wall-swatch").forEach((x) => x.classList.remove("is-active"));
       b.classList.add("is-active");
+      isEraser = false;
+      eraserBtn?.classList.remove("is-active");
       color = b.dataset.col || "#18261E";
     });
+  });
+
+  eraserBtn?.addEventListener("click", () => {
+    isEraser = !isEraser;
+    eraserBtn.classList.toggle("is-active", isEraser);
+  });
+
+  // Physical childhood magnetic eraser slider: wipes the exact strip it passes over!
+  wipeSlider?.addEventListener("input", () => {
+    const pct = Number(wipeSlider.value);
+    const curX = (pct / 100) * cv.width;
+    const x1 = Math.min(lastWipeX, curX) - 6;
+    const w = Math.abs(curX - lastWipeX) + 14;
+    c.clearRect(Math.max(0, x1), 0, w, cv.height);
+    if (wiperBar) {
+      wiperBar.style.left = pct + "%";
+      wiperBar.classList.add("is-wiping");
+    }
+    lastWipeX = curX;
+  });
+  wipeSlider?.addEventListener("change", () => {
+    if (wiperBar) setTimeout(() => wiperBar.classList.remove("is-wiping"), 260);
   });
 
   const getPt = (e) => {
@@ -759,23 +789,30 @@ window.addEventListener("DOMContentLoaded", () => {
   cv.addEventListener("pointermove", (e) => {
     if (!drawing || !lastPt) return;
     const p = getPt(e);
-    c.strokeStyle = color;
-    c.lineWidth = Number(sizeIn?.value || 4);
+    c.save();
+    if (isEraser) {
+      c.globalCompositeOperation = "destination-out";
+      c.lineWidth = Math.max(14, Number(sizeIn?.value || 4) * 2.5);
+    } else {
+      c.strokeStyle = color;
+      c.lineWidth = Number(sizeIn?.value || 4);
+    }
     c.lineCap = "round";
     c.lineJoin = "round";
     c.beginPath();
     c.moveTo(lastPt.x, lastPt.y);
     c.lineTo(p.x, p.y);
     c.stroke();
+    c.restore();
     lastPt = p;
   });
   cv.addEventListener("pointerup", () => { drawing = false; lastPt = null; });
   cv.addEventListener("pointercancel", () => { drawing = false; lastPt = null; });
 
-  clearBtn?.addEventListener("click", restoreBase);
-
   saveBtn?.addEventListener("click", () => {
     const img = cv.toDataURL("image/png");
+    const author = (authorIn?.value || "").trim() || `Участок #${plots.length + 1}`;
+    const contact = (contactIn?.value || "").trim();
     if (collabId) {
       const target = plots.find((x) => x.id === collabId);
       if (target) {
@@ -783,16 +820,17 @@ window.addEventListener("DOMContentLoaded", () => {
         target.collabs = (target.collabs || 0) + 1;
       }
     } else {
-      const author = (authorIn?.value || "").trim() || `Участок #${plots.length + 1}`;
-      plots.unshift({ id: "p_" + Date.now(), author, img, collabs: 0 });
+      plots.unshift({ id: "p_" + Date.now(), author, contact, img, collabs: 0 });
       plots = plots.slice(0, 24);
     }
     localStorage.setItem("nikolas_wall_plots_v2", JSON.stringify(plots));
+    if (statusEl) statusEl.textContent = `✓ «${author}» сохранён на доске${contact ? " · контакт записан на модерацию" : ""}!`;
     collabId = null;
     baseImg = "";
     if (modeBadge) modeBadge.textContent = "✨ Новый участок";
-    if (saveBtn) saveBtn.textContent = "Поставить на стену ✓";
+    if (saveBtn) saveBtn.textContent = "Отправить на стену ✓";
     if (authorIn) authorIn.value = "";
+    if (contactIn) contactIn.value = "";
     c.clearRect(0, 0, cv.width, cv.height);
     renderPlots();
   });
