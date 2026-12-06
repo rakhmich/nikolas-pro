@@ -138,6 +138,7 @@ function swapSeasonVideo(seasonKey) {
   const nextSlot = activeVideoSlot === "a" ? "b" : "a";
   const nextVid = document.getElementById(`vid-${nextSlot}`);
   const prevVid = document.getElementById(`vid-${activeVideoSlot}`);
+  if (prevVid) { prevVid.onended = null; prevVid.ontimeupdate = null; }
 
   let idx = 0;
   const tryLoad = () => {
@@ -163,7 +164,7 @@ function swapSeasonVideo(seasonKey) {
     clearTimeout(window.__seasonTimer);
     nextVid.ontimeupdate = null;
     nextVid.onended = () => {
-      if (document.body.classList.contains("is-a11y")) return;
+      if (document.body.classList.contains("is-a11y") || window.__blackoutBusy) return;
       if (window.scrollY > window.innerHeight * 0.45) {
         // User is reading below the hero: wait silently until they scroll back to top
         const waitTop = () => {
@@ -405,6 +406,7 @@ function initBuddyWidget() {
       if (triggerBlackout) {
         lastWasBlackout = true;
         blackoutBusy = true;
+        window.__blackoutBusy = true;
         const overlay = document.getElementById("blackout-overlay");
         const line1 = document.getElementById("blackout-line-1");
         const line2 = document.getElementById("blackout-line-2");
@@ -442,6 +444,7 @@ function initBuddyWidget() {
           setTimeout(() => {
             overlay.classList.remove("is-flicker");
             blackoutBusy = false;
+            window.__blackoutBusy = false;
             badge.textContent = "← Потяни за меня!";
           }, 1600);
         }, 5200);
