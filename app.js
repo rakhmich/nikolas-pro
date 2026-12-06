@@ -481,6 +481,30 @@ function initBuddyWidget() {
   });
 }
 
+// Subtle seasonal cursor trail (desktop mouse only, zero lag)
+(function initCursorTrail() {
+  if (!window.matchMedia || !window.matchMedia("(pointer: fine)").matches) return;
+  const COLORS = { spring: "#9BE09E", summer: "#F2C14E", autumn: "#E09B4A", winter: "#CBE8FF" };
+  let last = 0;
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || document.body.classList.contains("is-a11y")) return;
+    const now = performance.now();
+    if (now - last < 48) return;
+    last = now;
+    const dot = document.createElement("span");
+    dot.className = "cursor-spark";
+    dot.style.left = e.clientX + "px";
+    dot.style.top = e.clientY + "px";
+    dot.style.background = COLORS[currentSeason] || "#E09B4A";
+    document.body.appendChild(dot);
+    requestAnimationFrame(() => {
+      dot.style.transform = `translate(${(Math.random() - 0.5) * 18}px, ${10 + Math.random() * 14}px) scale(0.15)`;
+      dot.style.opacity = "0";
+    });
+    setTimeout(() => dot.remove(), 580);
+  }, { passive: true });
+})();
+
 window.addEventListener("DOMContentLoaded", () => {
   // Preload all 4 seasonal Nikolay cutouts so outfit swaps are 100% instant & synced!
   SEASONS_ORDER.forEach((k) => { const im = new Image(); im.src = `assets/nikolas_${k}.png`; });
