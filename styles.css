@@ -799,7 +799,15 @@ body.is-a11y *, body.is-a11y *::before, body.is-a11y *::after {
   body[data-season="summer"]:not(.is-a11y) {
     cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg stroke='%23111813' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8'/%3E%3C/g%3E%3Cg stroke='%23F2C14E' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='6.5' fill='%23F2C14E' stroke='%23111813' stroke-width='2'/%3E%3C/svg%3E") 16 16, auto;
   }
+  /* Tilted/active custom cursor on interactive elements instead of default OS pointer */
+  body:not(.is-a11y) a,
+  body:not(.is-a11y) button,
+  body:not(.is-a11y) [role="button"],
+  body:not(.is-a11y) label {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg transform='rotate(-14 16 16)'%3E%3Cpath d='M4 4l13 13-3 3L4 10z' fill='%23FFD17A' stroke='%23111813' stroke-width='2.2' stroke-linejoin='round'/%3E%3Crect x='13' y='13' width='13' height='8' rx='2.5' transform='rotate(45 19.5 17)' fill='%23F06434' stroke='%23111813' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") 4 4, pointer !important;
+  }
 }
+::selection { background: rgba(224, 155, 74, 0.38); color: #111813; }
 .cursor-spark {
   position: fixed;
   pointer-events: none;
@@ -812,4 +820,10 @@ body.is-a11y *, body.is-a11y *::before, body.is-a11y *::after {
   transform: translate(-50%, -50%) scale(1);
   transition: transform 0.55s ease-out, opacity 0.55s ease-out;
   opacity: 0.85;
+}
+.cursor-spark--hot {
+  width: 12px;
+  height: 12px;
+  box-shadow: 0 0 12px rgba(255, 200, 96, 0.9), 0 1px 4px rgba(0, 0, 0, 0.45);
+  opacity: 1;
 }

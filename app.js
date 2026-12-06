@@ -481,27 +481,38 @@ function initBuddyWidget() {
   });
 }
 
-// Subtle seasonal cursor trail (desktop mouse only, zero lag)
+// Subtle seasonal cursor trail (desktop mouse only, brighter & denser when pressed!)
 (function initCursorTrail() {
   if (!window.matchMedia || !window.matchMedia("(pointer: fine)").matches) return;
   const COLORS = { spring: "#9BE09E", summer: "#F2C14E", autumn: "#E09B4A", winter: "#CBE8FF" };
   let last = 0;
-  window.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse" || document.body.classList.contains("is-a11y")) return;
-    const now = performance.now();
-    if (now - last < 48) return;
-    last = now;
+  let pressed = false;
+  const spawn = (x, y, hot) => {
     const dot = document.createElement("span");
-    dot.className = "cursor-spark";
-    dot.style.left = e.clientX + "px";
-    dot.style.top = e.clientY + "px";
+    dot.className = hot ? "cursor-spark cursor-spark--hot" : "cursor-spark";
+    dot.style.left = x + "px";
+    dot.style.top = y + "px";
     dot.style.background = COLORS[currentSeason] || "#E09B4A";
     document.body.appendChild(dot);
+    const spread = hot ? 34 : 18;
     requestAnimationFrame(() => {
-      dot.style.transform = `translate(${(Math.random() - 0.5) * 18}px, ${10 + Math.random() * 14}px) scale(0.15)`;
+      dot.style.transform = `translate(${(Math.random() - 0.5) * spread}px, ${(hot ? 16 : 10) + Math.random() * 16}px) scale(0.15)`;
       dot.style.opacity = "0";
     });
     setTimeout(() => dot.remove(), 580);
+  };
+  window.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || document.body.classList.contains("is-a11y")) return;
+    pressed = true;
+    for (let i = 0; i < 4; i++) spawn(e.clientX, e.clientY, true);
+  }, { passive: true });
+  window.addEventListener("pointerup", () => { pressed = false; }, { passive: true });
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || document.body.classList.contains("is-a11y")) return;
+    const now = performance.now();
+    if (now - last < (pressed ? 18 : 48)) return;
+    last = now;
+    spawn(e.clientX, e.clientY, pressed);
   }, { passive: true });
 })();
 
