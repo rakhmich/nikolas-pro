@@ -441,6 +441,8 @@ function initBuddyWidget() {
           badge.textContent = "Всё починил!";
           badge.classList.remove("is-stronger");
           bubble.classList.remove("is-hidden");
+          clearTimeout(window.__bubbleHideT);
+          window.__bubbleHideT = setTimeout(() => bubble.classList.add("is-hidden"), 5500);
           setTimeout(() => {
             overlay.classList.remove("is-flicker");
             blackoutBusy = false;
@@ -455,6 +457,8 @@ function initBuddyWidget() {
         badge.classList.remove("is-stronger");
         document.getElementById("buddy-text").textContent = SEASONS[nextKey].buddyText;
         bubble.classList.remove("is-hidden");
+        clearTimeout(window.__bubbleHideT);
+        window.__bubbleHideT = setTimeout(() => bubble.classList.add("is-hidden"), 5500);
       }
     }
   });
@@ -463,6 +467,10 @@ function initBuddyWidget() {
     trigger.style.transform = "translateX(0) rotate(0deg)";
     if (maxPull < 12) {
       bubble.classList.toggle("is-hidden");
+      clearTimeout(window.__bubbleHideT);
+      if (!bubble.classList.contains("is-hidden")) {
+        window.__bubbleHideT = setTimeout(() => bubble.classList.add("is-hidden"), 5500);
+      }
     } else if (!switched) {
       badge.textContent = "Слабо! Сильнее!!";
       badge.classList.add("is-stronger");
@@ -473,11 +481,16 @@ function initBuddyWidget() {
     startX = null;
   });
 
-  document.getElementById("buddy-close").addEventListener("click", () => bubble.classList.add("is-hidden"));
+  document.getElementById("buddy-close").addEventListener("click", () => {
+    clearTimeout(window.__bubbleHideT);
+    bubble.classList.add("is-hidden");
+  });
   document.getElementById("buddy-spin-btn").addEventListener("click", () => {
     const next = SEASONS_ORDER[(SEASONS_ORDER.indexOf(currentSeason) + 1) % 4];
     setSeason(next);
     document.getElementById("buddy-text").textContent = SEASONS[next].buddyText;
+    clearTimeout(window.__bubbleHideT);
+    window.__bubbleHideT = setTimeout(() => bubble.classList.add("is-hidden"), 5500);
   });
 }
 
