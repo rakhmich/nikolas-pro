@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body data-season="winter">
 
@@ -138,7 +138,21 @@
           </div>
         </div>
         <div class="ba-divider" id="ba-divider" style="left: 50%;">
-          <div class="ba-handle">⇄</div>
+          <div class="ba-saw-blade" aria-hidden="true"></div>
+          <div class="ba-handle ba-handle--druzhba" aria-hidden="true">
+            <svg width="118" height="44" viewBox="0 0 118 44" fill="none">
+              <!-- Left wooden handle -->
+              <rect x="3" y="13" width="14" height="18" rx="4" fill="#9C6234" stroke="#18261E" stroke-width="2.2"/>
+              <path d="M17 17H27M17 27H27" stroke="#18261E" stroke-width="2.2"/>
+              <!-- Curved saw blade / body -->
+              <path d="M26 11C44 8 74 8 92 11V31L86 27L80 31L74 27L68 31L62 27L56 31L50 27L44 31L38 27L32 31L26 27V11Z" fill="#CBD5E1" stroke="#18261E" stroke-width="2.2" stroke-linejoin="round"/>
+              <rect x="33" y="13" width="52" height="11" rx="5.5" fill="#E85D22" stroke="#18261E" stroke-width="1.6"/>
+              <text x="59" y="21" text-anchor="middle" fill="#FFF7EB" font-size="8.2" font-weight="800" font-family="sans-serif" letter-spacing="0.08em">ДРУЖБА</text>
+              <!-- Right wooden handle -->
+              <path d="M91 17H101M91 27H101" stroke="#18261E" stroke-width="2.2"/>
+              <rect x="101" y="13" width="14" height="18" rx="4" fill="#9C6234" stroke="#18261E" stroke-width="2.2"/>
+            </svg>
+          </div>
         </div>
         <input id="ba-range" class="ba-range" type="range" min="0" max="100" value="50" aria-label="Сравнение До и После" />
       </div>
@@ -374,6 +388,6 @@
     <img id="lancer-car" src="assets/red_lancer.png" alt="Красный Mitsubishi Lancer X" class="lancer-car" />
   </div>
 
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>

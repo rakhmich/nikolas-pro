@@ -503,26 +503,30 @@ function initBuddyWidget() {
   window.addEventListener("pointerdown", (e) => {
     if (document.body.classList.contains("is-a11y")) return;
     pressed = true;
-    for (let i = 0; i < 5; i++) spawn(e.clientX, e.clientY, true);
+    document.body.classList.add("is-pressing");
+    for (let i = 0; i < 8; i++) spawn(e.clientX, e.clientY, true);
   }, { passive: true, capture: true });
-  window.addEventListener("pointerup", () => { pressed = false; }, { passive: true, capture: true });
-  window.addEventListener("pointercancel", () => { pressed = false; }, { passive: true, capture: true });
+  const endPress = () => { pressed = false; document.body.classList.remove("is-pressing"); };
+  window.addEventListener("pointerup", endPress, { passive: true, capture: true });
+  window.addEventListener("pointercancel", endPress, { passive: true, capture: true });
   window.addEventListener("pointermove", (e) => {
     if (document.body.classList.contains("is-a11y")) return;
     const isTouch = e.pointerType === "touch";
     const hot = pressed || isTouch;
     const now = performance.now();
-    if (now - last < (hot ? 22 : 46)) return;
+    if (now - last < (hot ? 12 : 42)) return;
     last = now;
     spawn(e.clientX, e.clientY, hot);
+    if (hot) spawn(e.clientX + (Math.random() - 0.5) * 14, e.clientY + (Math.random() - 0.5) * 14, true);
   }, { passive: true, capture: true });
   window.addEventListener("touchmove", (e) => {
     if (document.body.classList.contains("is-a11y") || !e.touches.length) return;
     const now = performance.now();
-    if (now - last < 28) return;
+    if (now - last < 18) return;
     last = now;
     const t = e.touches[0];
     spawn(t.clientX, t.clientY, true);
+    spawn(t.clientX + (Math.random() - 0.5) * 16, t.clientY + (Math.random() - 0.5) * 16, true);
   }, { passive: true, capture: true });
 })();
 
